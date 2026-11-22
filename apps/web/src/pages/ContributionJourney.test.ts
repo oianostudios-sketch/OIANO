@@ -53,7 +53,7 @@ afterEach(async () => {
 });
 
 const settle = () => act(async () => { await new Promise(resolve => setTimeout(resolve, 30)); });
-async function render(element: ReactElement, path = '/contributions') {
+async function render(element: ReactElement<any>, path = '/contributions') {
   await act(async () => root.render(createElement(QueryClientProvider, { client },
     createElement(ToastProvider, null, createElement(MemoryRouter, { initialEntries: [path] }, element)))));
   await settle();
