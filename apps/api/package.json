@@ -53,7 +53,7 @@
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.6.6",
-    "autocannon": "^8.0.0",
+    "autocannon": "^9.0.0",
     "prisma": "^6.19.3",
     "rimraf": "^5.0.7",
     "ts-node": "^10.9.2",
