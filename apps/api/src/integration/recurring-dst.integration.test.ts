@@ -1,10 +1,10 @@
-﻿import assert from 'node:assert/strict';
+import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { AddressInfo } from 'node:net';
 import jwt from 'jsonwebtoken';
 
 // A weekly series stays at the same studio-local time across a clock change. Each
-// occurrence used to be the first one's instant plus 7 Ã— 24 hours, so a weekly 18:00
+// occurrence used to be the first one's instant plus 7 × 24 hours, so a weekly 18:00
 // session in London became 19:00 after the clocks went back. Every instant below is
 // worked by hand: London leaves BST at 01:00Z on 27 October 2030; New York enters EDT
 // at 02:00 local on 10 March 2030.

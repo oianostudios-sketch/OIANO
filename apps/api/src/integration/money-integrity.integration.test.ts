@@ -1,4 +1,4 @@
-﻿import assert from 'node:assert/strict';
+import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { AddressInfo } from 'node:net';
 import jwt from 'jsonwebtoken';
@@ -150,7 +150,7 @@ test('wallet credit, reschedules and payouts keep money and the ledger in step',
     return money(entries.reduce((sum, entry) => sum + (entry.direction === 'CREDIT' ? 1 : -1) * Number(entry.amount_usd), 0));
   };
 
-  // â”€â”€ Wallet credit â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Wallet credit ─────────────────────────────────────────────────────────
   // A wallet belongs to the artist and is spent at any studio, so money one studio
   // puts in it becomes what OIANO owes another. POST /api/admin/wallet/credit wrote
   // that money with no ledger posting, for any studio admin, and it is gone (owner
@@ -203,7 +203,7 @@ test('wallet credit, reschedules and payouts keep money and the ledger in step',
     assert.equal(await walletUsd(artist.id), await ledgerWalletUsd(artist.id), `after a credit answered ${credit.status}, the wallet and the ledger agree`);
   });
 
-  // â”€â”€ Reschedule â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Reschedule ────────────────────────────────────────────────────────────
   await t.test('a reschedule moves a paid booking and keeps its length, so its price, payment and ledger still hold', async () => {
     const at = await makeStudio('reschedule-price');
     const { user, artist } = await artistWithWallet('rescheduling-artist', 400);
@@ -240,7 +240,7 @@ test('wallet credit, reschedules and payouts keep money and the ledger in step',
     const moving = await bookingFor(mover.artist.id, at, slotStart(60, 10));
     await bookingFor(holder.artist.id, at, slotStart(60, 11, 15), 0.5);
 
-    // 11:00â€“12:00 surrounds the 11:15â€“11:45 session, so neither of its edges falls
+    // 11:00–12:00 surrounds the 11:15–11:45 session, so neither of its edges falls
     // inside that session: the overlap the conflict check does not look for.
     const target = slotStart(60, 11);
     const moved = await request(`/bookings/${moving.id}/reschedule`, mover.user, 'PATCH', {
@@ -271,7 +271,7 @@ test('wallet credit, reschedules and payouts keep money and the ledger in step',
     assert.equal(await prisma.booking.count({ where: { room_id: at.room.id, starts_at: target } }), 1, 'the slot holds one booking');
   });
 
-  // â”€â”€ Payouts â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Payouts ───────────────────────────────────────────────────────────────
   const studioOwed = async (label: string, amountUsd: number) => {
     const studio = await prisma.studio.create({ data: { slug: unique(label), name: `Payout ${label}` } });
     await postFinancialTransaction(prisma, {

@@ -1,4 +1,4 @@
-﻿import assert from 'node:assert/strict';
+import assert from 'node:assert/strict';
 import test from 'node:test';
 
 // Defects that sit where the canonical migration starts building, each held here
@@ -20,7 +20,7 @@ test('payouts, rights decisions and standing hold their invariants', async (t) =
   const unique = (label: string) => `${label}-${runId}-${(sequence += 1)}`;
   const email = (label: string) => `${unique(label)}@example.test`;
 
-  // â”€â”€ Payouts â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Payouts ────────────────────────────────────────────────────────────────
   const studioPricedIn = (currency: string) =>
     prisma.studio.create({ data: { slug: unique('payout'), name: `Payout studio in ${currency}`, currency } });
   const postPayable = (studioId: string, currency: string, direction: 'CREDIT' | 'DEBIT', amount: number) =>
@@ -61,7 +61,7 @@ test('payouts, rights decisions and standing hold their invariants', async (t) =
     assert.equal(await prisma.studioPayout.count({ where: { studio_id: studio.id } }), 0, 'nothing is reserved');
   });
 
-  // â”€â”€ Rights decisions (A04) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Rights decisions (A04) ────────────────────────────────────────────────
   const producerUser = await prisma.user.create({
     data: { email: email('rights-producer'), role: 'PRODUCER', producer: { create: { name: 'Rights Producer' } } },
     include: { producer: true },
@@ -110,7 +110,7 @@ test('payouts, rights decisions and standing hold their invariants', async (t) =
     }
   });
 
-  // â”€â”€ Standing (A07) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Standing (A07) ─────────────────────────────────────────────────────────
   const tierStudio = await prisma.studio.create({ data: { slug: unique('tier'), name: 'Tier Studio' } });
   const tierRoom = await prisma.room.create({ data: { studio_id: tierStudio.id, name: 'Tier Room' } });
   const tierService = await prisma.serviceOffering.create({

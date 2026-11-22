@@ -1,4 +1,4 @@
-﻿import assert from 'node:assert/strict';
+import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { AddressInfo } from 'node:net';
 import jwt from 'jsonwebtoken';
@@ -56,7 +56,7 @@ test('records stay with the studio or person they belong to', async (t) => {
   const email = (label: string) => `${unique(label)}@example.test`;
   const hoursFromNow = (hours: number) => new Date(Date.now() + hours * 3_600_000);
 
-  // â”€â”€ Two studios, each with everything a staff route can name â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Two studios, each with everything a staff route can name ───────────────
   const makeStudio = async (label: string) => {
     const studio = await prisma.studio.create({ data: { slug: unique(label), name: `${label} studio` } });
     const room = await prisma.room.create({ data: { studio_id: studio.id, name: unique('room') } });
@@ -89,7 +89,7 @@ test('records stay with the studio or person they belong to', async (t) => {
   const a = await makeStudio('tenancy-a');
   const b = await makeStudio('tenancy-b');
 
-  // â”€â”€ Two artists, each with a booking, a deliverable, a project and the rest â”€
+  // ── Two artists, each with a booking, a deliverable, a project and the rest ─
   const makeArtist = async (label: string, home: typeof a) => {
     const user = await prisma.user.create({ data: { email: email(label), role: 'ARTIST' } });
     const artist = await prisma.artist.create({ data: { user_id: user.id, name: unique(label) } });

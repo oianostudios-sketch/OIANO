@@ -1,10 +1,10 @@
-﻿import assert from 'node:assert/strict';
+import assert from 'node:assert/strict';
 import test from 'node:test';
 
 // Booking completion only logs a Weave sync that fails, so a booking whose sync failed
 // stayed out of its artist and studio's connection until a later booking between them
 // re-synced it. Here completion runs for real while the database rejects these bookings'
-// evidence, then the repair has to put every one of them back, exactly, and only once â€”
+// evidence, then the repair has to put every one of them back, exactly, and only once —
 // without reaching back past its window, and without one failing booking blocking the rest.
 test('completed bookings whose Weave sync failed are repaired, exactly and once', async (t) => {
   const database = new URL(process.env.DATABASE_URL!);

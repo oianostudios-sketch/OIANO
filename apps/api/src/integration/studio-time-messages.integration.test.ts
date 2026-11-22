@@ -1,4 +1,4 @@
-﻿// What the API tells an artist about a session is on the session's studio clock. The
+// What the API tells an artist about a session is on the session's studio clock. The
 // completion screen's notification formatted the session's date in the server's own
 // zone and named no zone, and the artist's yearly stats put each session in the
 // server's month. The server here is put in Los Angeles, so the old behaviour shows

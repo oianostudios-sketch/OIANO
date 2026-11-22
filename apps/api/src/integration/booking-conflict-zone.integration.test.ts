@@ -1,4 +1,4 @@
-﻿import assert from 'node:assert/strict';
+import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { AddressInfo } from 'node:net';
 import jwt from 'jsonwebtoken';
@@ -47,7 +47,7 @@ test('session dates the API states are in the studio time zone', async (t) => {
     });
     const body = (await response.json()) as { error?: string };
     assert.equal(response.status, 409, JSON.stringify(body));
-    assert.equal(body.error, 'Time slot not available on 2030-10-15, 09:00â€“11:00 (Pacific/Auckland)');
+    assert.equal(body.error, 'Time slot not available on 2030-10-15, 09:00–11:00 (Pacific/Auckland)');
   });
 
   await t.test('the artist is notified of a confirmed session on the studio clock', async () => {

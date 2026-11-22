@@ -1,4 +1,4 @@
-﻿import assert from 'node:assert/strict';
+import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { AddressInfo } from 'node:net';
 import jwt from 'jsonwebtoken';
@@ -57,7 +57,7 @@ test('status lifecycles apply each answer once, even under concurrency', async (
     data: { title: 'Lifecycle Project', producer_id: producerUser.producer!.id, artist_id: owner.artist!.id },
   });
 
-  // â”€â”€â”€ Promotional consent â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─── Promotional consent ──────────────────────────────────────────────────
   const consentRequest = () => prisma.promotionalConsent.create({
     data: { project_id: project.id, subject: 'Teaser', purpose: 'Launch', channels: ['social'], assets: ['clip'], requested_by: producerUser.id },
   });
@@ -95,7 +95,7 @@ test('status lifecycles apply each answer once, even under concurrency', async (
     }
   });
 
-  // â”€â”€â”€ Message requests (Connect) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─── Message requests (Connect) ───────────────────────────────────────────
   const messageRequest = async () => {
     const [initiator, recipient] = await Promise.all([artistUser('initiator'), artistUser('recipient')]);
     const connection = await prisma.passportConnection.create({
@@ -143,7 +143,7 @@ test('status lifecycles apply each answer once, even under concurrency', async (
     }
   });
 
-  // â”€â”€â”€ Facility issues â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─── Facility issues ──────────────────────────────────────────────────────
   const facilityIssue = (status: 'REPORTED' | 'VERIFY' = 'REPORTED') => prisma.maintenanceIssue.create({
     data: { studio_id: studio.id, room_id: room.id, reported_by: admin.id, symptom: 'Hum on line 3', severity: 'DEGRADED', status },
   });
@@ -215,7 +215,7 @@ test('status lifecycles apply each answer once, even under concurrency', async (
     assert.equal(reassigned.body.assigned_to, other.id);
   });
 
-  // â”€â”€â”€ Studio Circle consent â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─── Studio Circle consent ────────────────────────────────────────────────
   const circleMember = async (consent_status: 'ELIGIBLE' | 'REQUESTED' = 'ELIGIBLE') => {
     const artist = await artistUser('circle');
     const member = await prisma.studioCircleMember.create({

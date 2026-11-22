@@ -1,4 +1,4 @@
-﻿import assert from 'node:assert/strict';
+import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { AddressInfo } from 'node:net';
 import jwt from 'jsonwebtoken';
@@ -123,7 +123,7 @@ test('invitations expire, and the Weave backfill is exact and idempotent', async
     assert.equal(connection.source, workerId);
     assert.equal(connection.target, studio.id);
     assert.deepEqual(connection.evidence, completed.map((booking) => booking.id).sort(),
-      'evidence is exactly the completed bookings â€” not the cancelled or pending ones');
+      'evidence is exactly the completed bookings — not the cancelled or pending ones');
     assert.ok(!connection.evidence.includes(cancelled.id) && !connection.evidence.includes(pending.id));
     assert.equal(connection.activity_count, completed.length, 'activity_count equals the completed bookings behind it');
     assert.equal(connection.first, completed[0].starts_at.toISOString(), 'first activity is the earliest completed session');
