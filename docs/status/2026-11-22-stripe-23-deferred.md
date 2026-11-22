@@ -14,7 +14,7 @@ Stripe 23 changes the payment itself, so it cannot ship as part of a dependency 
 
 ## Evidence
 
-The compiled API was run against a fresh local database, with every request to `api.stripe.com` recorded and answered by a local mock and all other outbound HTTPS refused. 32 steps, 15 Stripe requests: new, reused, replaced, expired, in-flight and refused checkouts; unsigned, wrongly signed, mismatched, settled and replayed webhooks; a partial refund; payout onboarding, transfer and repeat; wallet top-up; Stripe switched off; wallet frozen. Responses, request bodies, API versions, idempotency keys, database state and ledger lines were compared.
+The compiled API was run against a fresh local database, with every request to `api.stripe.com` recorded and answered by a local mock; any other request through Node's `https` module was refused. 32 steps, 15 Stripe requests: new, reused, replaced, expired, in-flight and refused checkouts; unsigned, wrongly signed, mismatched, settled and replayed webhooks; a partial refund; payout onboarding, transfer and repeat; wallet top-up; Stripe switched off; wallet frozen. Responses, request bodies, API versions, idempotency keys, database state and ledger lines were compared.
 
 | Compared with `08364b3` | Result |
 |---|---|
