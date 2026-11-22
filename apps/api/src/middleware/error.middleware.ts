@@ -40,7 +40,7 @@ export function errorHandler(
     logError(req, 400, message, err);
     return res.status(400).json({
       error: message,
-      issues: err.errors.map((e) => ({ path: e.path.join('.'), message: e.message })),
+      issues: err.issues.map((e) => ({ path: e.path.join('.'), message: e.message })),
       requestId: (req as any).requestId,
     });
   }
