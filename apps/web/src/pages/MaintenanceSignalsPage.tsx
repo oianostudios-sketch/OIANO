@@ -20,16 +20,16 @@ type Definition = {
 type Definitions = { definitions: Definition[] };
 
 const PRIORITY_STYLE: Record<SignalPriority, { border: string; bg: string; text: string }> = {
-  CRITICAL: { border: 'border-red-500/25', bg: 'bg-red-500/[.045]', text: 'text-red-400' },
-  ATTENTION: { border: 'border-amber-500/20', bg: 'bg-amber-500/[.04]', text: 'text-amber-400' },
-  OPPORTUNITY: { border: 'border-dome/20', bg: 'bg-dome/[.05]', text: 'text-dome' },
-  WATCH: { border: 'border-white/[.08]', bg: 'bg-white/[.02]', text: 'text-zinc-400' },
+  CRITICAL: { border: 'border-red-500/25', bg: 'bg-red-500/4.5', text: 'text-red-400' },
+  ATTENTION: { border: 'border-amber-500/20', bg: 'bg-amber-500/4', text: 'text-amber-400' },
+  OPPORTUNITY: { border: 'border-dome/20', bg: 'bg-dome/5', text: 'text-dome' },
+  WATCH: { border: 'border-white/8', bg: 'bg-white/2', text: 'text-zinc-400' },
 };
 
 const STATUS_STYLE: Record<Definition['status'], string> = {
   SUPPORTED: 'text-emerald-400 bg-emerald-500/10',
   PARTIAL: 'text-amber-300 bg-amber-500/10',
-  UNSUPPORTED: 'text-zinc-500 bg-white/[.05]',
+  UNSUPPORTED: 'text-zinc-500 bg-white/5',
 };
 
 export default function MaintenanceSignalsPage() {
@@ -63,7 +63,7 @@ export default function MaintenanceSignalsPage() {
         ) : error || !data ? (
           <p className="mt-12 text-red-400">Signals unavailable.</p>
         ) : data.signals.length === 0 ? (
-          <div className="mt-9 flex items-center gap-3 rounded-2xl border border-emerald-500/15 bg-emerald-500/[.04] p-6">
+          <div className="mt-9 flex items-center gap-3 rounded-2xl border border-emerald-500/15 bg-emerald-500/4 p-6">
             <CheckCircle2 size={18} className="text-emerald-400" />
             <div>
               <p className="text-sm font-semibold text-emerald-300">Nothing needs attention right now.</p>
@@ -105,7 +105,7 @@ export default function MaintenanceSignalsPage() {
           <p className="mt-5 text-right text-[8px] font-mono text-zinc-800">Checked {new Date(data.generated_at).toLocaleString()}</p>
         )}
 
-        <div className="mt-10 border-t border-white/[.06] pt-6">
+        <div className="mt-10 border-t border-white/6 pt-6">
           <button
             onClick={() => setShowDefinitions((v) => !v)}
             className="flex items-center gap-2 text-xs text-zinc-500 hover:text-white"
@@ -120,7 +120,7 @@ export default function MaintenanceSignalsPage() {
                 Every business metric this system could compute, audited directly against the schema and API on 2026-09-01. Marked SUPPORTED, PARTIAL (real but limited, or conflicting with another existing number), or UNSUPPORTED (the repository cannot honestly answer this yet).
               </p>
               {(definitionsData?.definitions ?? []).map((def) => (
-                <details key={def.key} className="group rounded-xl border border-white/[.05] bg-black/20 p-4">
+                <details key={def.key} className="group rounded-xl border border-white/5 bg-black/20 p-4">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
                     <span className="text-xs font-medium">{def.label}</span>
                     <span className={`rounded-full px-2 py-0.5 text-[8px] uppercase ${STATUS_STYLE[def.status]}`}>{def.status}</span>
@@ -130,7 +130,7 @@ export default function MaintenanceSignalsPage() {
                     <p className="font-mono text-zinc-600">{def.formula}</p>
                     <p className="text-zinc-700">Source: {def.data_source}</p>
                     {def.known_conflicts && (
-                      <p className="rounded-lg border border-amber-500/15 bg-amber-500/[.04] p-2 text-amber-300">
+                      <p className="rounded-lg border border-amber-500/15 bg-amber-500/4 p-2 text-amber-300">
                         <AlertTriangle size={10} className="mb-0.5 mr-1 inline" />{def.known_conflicts}
                       </p>
                     )}

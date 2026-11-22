@@ -36,8 +36,8 @@ export default function OianoNow() {
   ];
 
   return (
-    <div className="rounded-2xl border border-white/[.06] bg-black/20 px-5 py-4">
-      <p className="text-[9px] font-mono uppercase tracking-[.2em] text-zinc-600">
+    <div className="rounded-2xl border border-white/6 bg-black/20 px-5 py-4">
+      <p className="text-[9px] font-mono uppercase tracking-widest text-zinc-600">
         {isEarly ? 'OIANO is growing' : 'OIANO now'}
       </p>
       <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2">

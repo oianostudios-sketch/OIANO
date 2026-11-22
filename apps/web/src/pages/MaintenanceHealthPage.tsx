@@ -88,10 +88,10 @@ export default function MaintenanceHealthPage() {
         <section className="mx-auto max-w-[1380px] px-5 py-10 md:px-8">
           <p className="mb-3 text-[9px] font-mono uppercase tracking-[.28em] text-emerald-400">System · Trust</p>
           <h1 className="font-display text-4xl">Operational confidence.</h1>
-          <div className="mt-9 rounded-2xl border border-red-500/25 bg-red-500/[.04] p-8">
+          <div className="mt-9 rounded-2xl border border-red-500/25 bg-red-500/4 p-8">
             <div className="flex items-center gap-3"><i className="signal-dot" style={{ '--signal': GEM.critical } as CSSProperties} /><span className="font-display text-2xl">Critical</span></div>
             <p className="mt-3 text-sm text-red-300">The health service itself is unreachable — Oiano cannot currently verify its own condition.</p>
-            <button onClick={() => refetch()} className="console-control mt-5 flex items-center gap-2 rounded-xl border bg-white/[.03] px-4 py-2.5 text-xs text-zinc-200">
+            <button onClick={() => refetch()} className="console-control mt-5 flex items-center gap-2 rounded-xl border bg-white/3 px-4 py-2.5 text-xs text-zinc-200">
               <RefreshCw size={13} className={isFetching ? 'animate-spin' : ''} /> Retry
             </button>
           </div>
@@ -142,13 +142,13 @@ export default function MaintenanceHealthPage() {
             <p className="mb-3 text-[9px] font-mono uppercase tracking-[.28em] text-emerald-400">System · Trust</p>
             <h1 className="font-display text-4xl">Operational confidence.</h1>
           </div>
-          <button onClick={() => refetch()} className="console-control flex items-center gap-2 rounded-xl border bg-white/[.03] px-3 py-2 text-[10px] text-zinc-400">
+          <button onClick={() => refetch()} className="console-control flex items-center gap-2 rounded-xl border bg-white/3 px-3 py-2 text-[10px] text-zinc-400">
             <RefreshCw size={12} className={isFetching ? 'animate-spin' : ''} /> Refresh
           </button>
         </div>
 
         {/* ── Hero: system core instrument ─────────────────────────────── */}
-        <article className="mt-9 grid gap-8 rounded-2xl border border-white/[.065] bg-studio-surface p-8 lg:grid-cols-[auto_1fr] lg:items-center">
+        <article className="mt-9 grid gap-8 rounded-2xl border border-white/6.5 bg-studio-surface p-8 lg:grid-cols-[auto_1fr] lg:items-center">
           <SystemCore state={overall} services={coreSystems} />
           <div>
             <p className="text-[9px] font-mono uppercase tracking-[.22em]" style={{ color: state.color }}>System health</p>
@@ -171,7 +171,7 @@ export default function MaintenanceHealthPage() {
             const isExpanded = expanded === system.key;
             const dotColor = system.status === 'OPERATIONAL' || system.status === 'CONFIGURED' ? GEM.healthy : system.status === 'DEGRADED' || system.status === 'ATTENTION' ? GEM.attention : GEM.inactive;
             return (
-              <article key={system.key} className="console-control rounded-2xl border border-white/[.065] bg-studio-surface p-6">
+              <article key={system.key} className="console-control rounded-2xl border border-white/6.5 bg-studio-surface p-6">
                 <button onClick={() => setExpanded(isExpanded ? null : system.key)} className="flex w-full items-center justify-between text-left">
                   <system.icon size={17} className="text-dome" />
                   <span className="flex items-center gap-2">
@@ -183,7 +183,7 @@ export default function MaintenanceHealthPage() {
                 <p className="mt-2 text-[9px] font-mono" style={{ color: dotColor }}>{system.status.replace('_', ' ')}</p>
                 <p className="mt-3 text-xs text-zinc-700">{system.detail}</p>
                 {isExpanded && (
-                  <div className="metric-enter mt-4 space-y-1.5 border-t border-white/[.05] pt-4">
+                  <div className="metric-enter mt-4 space-y-1.5 border-t border-white/5 pt-4">
                     {system.expand.map(([k, v]) => (
                       <div key={k} className="flex justify-between text-[10px]"><span className="text-zinc-700">{k}</span><span className="font-mono text-zinc-400">{v}</span></div>
                     ))}
@@ -210,7 +210,7 @@ export default function MaintenanceHealthPage() {
         )}
 
         {/* ── Configuration readiness ──────────────────────────────────── */}
-        <article className="mt-8 rounded-2xl border border-white/[.065] bg-studio-surface p-6">
+        <article className="mt-8 rounded-2xl border border-white/6.5 bg-studio-surface p-6">
           <h2 className="flex items-center gap-2 text-sm font-semibold"><Settings size={15} className="text-dome" />Configuration readiness</h2>
           <div className="mt-6 grid gap-6 sm:grid-cols-3">
             {CONFIG_GROUPS.map((group) => (
@@ -230,14 +230,14 @@ export default function MaintenanceHealthPage() {
         </article>
 
         {/* ── Protection layer ─────────────────────────────────────────── */}
-        <article className="mt-3 rounded-2xl border border-white/[.065] bg-studio-surface p-6">
+        <article className="mt-3 rounded-2xl border border-white/6.5 bg-studio-surface p-6">
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-sm font-semibold"><ShieldCheck size={15} className="text-[#C9A84C]" />Protection layer</h2>
             <span className="font-mono text-[10px] text-zinc-600">{Object.values(data.security).filter(Boolean).length} / {Object.keys(data.security).length} controls active</span>
           </div>
           <div className="mt-5 space-y-1.5">
             {Object.entries(data.security).map(([key, value]) => (
-              <div key={key} className={`flex items-center justify-between rounded-xl p-3 ${value ? '' : 'border border-amber-500/20 bg-amber-500/[.04]'}`}>
+              <div key={key} className={`flex items-center justify-between rounded-xl p-3 ${value ? '' : 'border border-amber-500/20 bg-amber-500/4'}`}>
                 <span className="flex items-center gap-2 text-[11px] text-zinc-400"><i className="signal-dot" style={{ '--signal': value ? GEM.healthy : GEM.attention } as CSSProperties} />{SECURITY_NAMES[key] ?? key}</span>
                 <span className={`text-[9px] font-mono ${value ? 'text-emerald-500' : 'text-amber-400'}`}>{value ? 'ACTIVE' : 'REQUIRED'}</span>
               </div>
@@ -246,7 +246,7 @@ export default function MaintenanceHealthPage() {
         </article>
 
         {/* ── System activity — honest about missing telemetry (§07) ─── */}
-        <article className="mt-3 rounded-2xl border border-white/[.05] bg-white/[.015] p-6">
+        <article className="mt-3 rounded-2xl border border-white/5 bg-white/1.5 p-6">
           <h2 className="text-sm font-semibold text-zinc-400">System activity</h2>
           <p className="mt-2 text-xs leading-5 text-zinc-600">
             Oiano doesn't yet persist request-level telemetry, so trends for API request volume, webhook delivery history,
@@ -264,10 +264,10 @@ export default function MaintenanceHealthPage() {
 
 function AttentionRow({ title, impact, action }: { title: string; impact: string; action?: { label: string; to: string } }) {
   return (
-    <div className="rounded-2xl border border-amber-500/15 bg-amber-500/[.03] p-5">
+    <div className="rounded-2xl border border-amber-500/15 bg-amber-500/3 p-5">
       <p className="flex items-center gap-2 text-xs font-medium text-amber-300"><AlertTriangle size={13} />{title}</p>
       <p className="mt-2 text-[10px] leading-5 text-zinc-600"><span className="text-zinc-700">Impact — </span>{impact}</p>
-      {action && <a href={action.to} className="mt-3 inline-block rounded-lg border border-amber-500/20 px-3 py-1.5 text-[10px] text-amber-300 hover:bg-amber-500/[.06]">{action.label}</a>}
+      {action && <a href={action.to} className="mt-3 inline-block rounded-lg border border-amber-500/20 px-3 py-1.5 text-[10px] text-amber-300 hover:bg-amber-500/6">{action.label}</a>}
     </div>
   );
 }

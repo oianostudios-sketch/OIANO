@@ -158,7 +158,7 @@ export default function EngineerDashboardPage() {
                   }`}>
                     <div className="flex items-center gap-5">
                       {/* Time block */}
-                      <div className="w-20 flex-shrink-0 text-center">
+                      <div className="w-20 shrink-0 text-center">
                         <p className={`font-mono text-sm font-semibold ${isActive ? 'text-dome' : 'text-zinc-300'}`}>
                           {fmtTime(b.starts_at, b.studio?.timezone)}
                         </p>
@@ -180,7 +180,7 @@ export default function EngineerDashboardPage() {
                       </div>
 
                       {/* Status + actions */}
-                      <div className="flex items-center gap-2 flex-shrink-0">
+                      <div className="flex items-center gap-2 shrink-0">
                         <span className={`text-xs px-2 py-0.5 rounded-full ${STATUS_TAILWIND[b.status as BookingStatus] ?? 'text-zinc-500'}`}>
                           {b.status}
                         </span>
@@ -207,7 +207,7 @@ export default function EngineerDashboardPage() {
                         <span className="text-dome text-xs font-mono">Notes</span>
                         <p className="text-zinc-400 text-xs leading-relaxed flex-1">{b.session_log.notes}</p>
                         {b.session_log.quality_rating && (
-                          <span className="text-dome text-xs flex-shrink-0">
+                          <span className="text-dome text-xs shrink-0">
                             {'★'.repeat(b.session_log.quality_rating)}
                             <span className="text-zinc-600 ml-1">({RATING_LABELS[b.session_log.quality_rating]})</span>
                           </span>
@@ -228,7 +228,7 @@ export default function EngineerDashboardPage() {
             <div className="space-y-2">
               {upcomingThisWeek.map((b: any) => (
                 <div key={b.id} className="bg-studio-surface border border-studio-border rounded-xl px-5 py-3.5 flex items-center gap-4">
-                  <div className="w-24 flex-shrink-0">
+                  <div className="w-24 shrink-0">
                     <p className="text-zinc-400 text-xs">{fmtDate(b.starts_at, b.studio?.timezone)}</p>
                     <p className="text-zinc-600 text-xs">{fmtTime(b.starts_at, b.studio?.timezone)}</p>
                   </div>
@@ -236,7 +236,7 @@ export default function EngineerDashboardPage() {
                     <p className="text-white text-sm font-medium truncate">{b.artist?.name ?? '—'}</p>
                     <p className="text-zinc-500 text-xs truncate">{b.service?.name} · {b.room?.name}</p>
                   </div>
-                  <span className={`text-xs px-2 py-0.5 rounded-full flex-shrink-0 ${STATUS_TAILWIND[b.status as BookingStatus] ?? ''}`}>
+                  <span className={`text-xs px-2 py-0.5 rounded-full shrink-0 ${STATUS_TAILWIND[b.status as BookingStatus] ?? ''}`}>
                     {b.status}
                   </span>
                   <Link to={`/bookings/${b.id}`} className="text-zinc-600 text-xs hover:text-white transition-colors">
@@ -255,14 +255,14 @@ export default function EngineerDashboardPage() {
             <div className="space-y-2">
               {recentCompleted.map((b: any) => (
                 <div key={b.id} className="bg-studio-surface border border-studio-border rounded-xl px-5 py-3.5 flex items-center gap-4">
-                  <div className="w-24 flex-shrink-0">
+                  <div className="w-24 shrink-0">
                     <p className="text-zinc-400 text-xs">{fmtDate(b.starts_at, b.studio?.timezone)}</p>
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-white text-sm font-medium truncate">{b.artist?.name ?? '—'}</p>
                     <p className="text-zinc-500 text-xs truncate">{b.service?.name}</p>
                   </div>
-                  <div className="flex items-center gap-2 flex-shrink-0">
+                  <div className="flex items-center gap-2 shrink-0">
                     {b.session_log?.quality_rating && (
                       <span className="text-dome text-xs">{'★'.repeat(b.session_log.quality_rating)}</span>
                     )}
@@ -325,7 +325,7 @@ export default function EngineerDashboardPage() {
                 value={tracksText}
                 onChange={(e) => setTracksText(e.target.value)}
                 placeholder="Track 1, Track 2, Hook refine..."
-                className="w-full bg-studio-muted border border-studio-border text-white placeholder-zinc-600 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-dome transition-colors"
+                className="w-full bg-studio-muted border border-studio-border text-white placeholder-zinc-600 rounded-lg px-4 py-2.5 text-sm focus:outline-hidden focus:border-dome transition-colors"
               />
             </div>
 
@@ -337,7 +337,7 @@ export default function EngineerDashboardPage() {
                 onChange={(e) => setNotesText(e.target.value)}
                 placeholder="What happened in the session? Breakthroughs, challenges, what to pick up next time..."
                 rows={4}
-                className="w-full bg-studio-muted border border-studio-border text-white placeholder-zinc-600 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-dome transition-colors resize-none"
+                className="w-full bg-studio-muted border border-studio-border text-white placeholder-zinc-600 rounded-lg px-4 py-3 text-sm focus:outline-hidden focus:border-dome transition-colors resize-none"
               />
             </div>
 

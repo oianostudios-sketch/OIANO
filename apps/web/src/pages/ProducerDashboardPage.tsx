@@ -535,7 +535,7 @@ export default function ProducerDashboardPage({ home = false }: { home?: boolean
   </main>;
 
   if (!producer.onboarding_complete) {
-    return <div className="min-h-screen bg-studio-bg px-5 py-20 text-white"><div className="mx-auto max-w-xl rounded-3xl border border-white/[.07] bg-studio-surface p-8"><p className="font-mono text-[9px] uppercase tracking-[.2em] text-dome">Creative professional identity</p><h1 className="mt-4 font-display text-3xl">Tell OIANO what you do.</h1><p className="mt-3 text-sm leading-6 text-zinc-500">Your workspace, discovery profile and contribution language are shaped by your disciplines—not by a generic producer label.</p><button type="button" onClick={()=>navigate('/professional/onboarding')} className="mt-7 rounded-xl bg-dome px-5 py-3 text-xs font-semibold text-black">Complete professional setup</button></div></div>;
+    return <div className="min-h-screen bg-studio-bg px-5 py-20 text-white"><div className="mx-auto max-w-xl rounded-3xl border border-white/[.07] bg-studio-surface p-8"><p className="font-mono text-[9px] uppercase tracking-widest text-dome">Creative professional identity</p><h1 className="mt-4 font-display text-3xl">Tell OIANO what you do.</h1><p className="mt-3 text-sm leading-6 text-zinc-500">Your workspace, discovery profile and contribution language are shaped by your disciplines—not by a generic producer label.</p><button type="button" onClick={()=>navigate('/professional/onboarding')} className="mt-7 rounded-xl bg-dome px-5 py-3 text-xs font-semibold text-black">Complete professional setup</button></div></div>;
   }
 
   if (home) {

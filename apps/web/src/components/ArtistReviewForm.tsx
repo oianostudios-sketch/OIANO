@@ -97,7 +97,7 @@ export default function ArtistReviewForm({ bookingId, engineerName, existing }: 
               placeholder={`What made ${engineerName} great to work with?`}
               rows={3}
               maxLength={500}
-              className="w-full bg-studio-muted border border-studio-border text-white placeholder-zinc-600 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-dome transition-colors resize-none"
+              className="w-full bg-studio-muted border border-studio-border text-white placeholder-zinc-600 rounded-lg px-4 py-3 text-sm focus:outline-hidden focus:border-dome transition-colors resize-none"
             />
             <p className="text-zinc-700 text-xs text-right mt-0.5">{text.length}/500</p>
           </div>

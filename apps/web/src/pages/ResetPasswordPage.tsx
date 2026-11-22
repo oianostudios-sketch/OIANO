@@ -90,7 +90,7 @@ export default function ResetPasswordPage() {
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 placeholder="At least 8 characters"
-                className="w-full bg-studio-bg border border-studio-border text-white text-sm placeholder-zinc-700 rounded-lg px-3 py-2.5 pr-11 focus:outline-none focus:border-dome"
+                className="w-full bg-studio-bg border border-studio-border text-white text-sm placeholder-zinc-700 rounded-lg px-3 py-2.5 pr-11 focus:outline-hidden focus:border-dome"
               />
               <button
                 type="button"
@@ -111,7 +111,7 @@ export default function ResetPasswordPage() {
               value={confirm}
               onChange={(event) => setConfirm(event.target.value)}
               placeholder="Re-enter your new password"
-              className="w-full bg-studio-bg border border-studio-border text-white text-sm placeholder-zinc-700 rounded-lg px-3 py-2.5 mb-2 focus:outline-none focus:border-dome"
+              className="w-full bg-studio-bg border border-studio-border text-white text-sm placeholder-zinc-700 rounded-lg px-3 py-2.5 mb-2 focus:outline-hidden focus:border-dome"
             />
             {mismatch && <p className="text-red-400 text-[11px] mb-3">Passwords don't match.</p>}
 

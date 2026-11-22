@@ -1,6 +1,184 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* Utilities are imported without a cascade layer on purpose. The rules below and in the component
+   stylesheets are unlayered, and unlayered CSS beats every layered utility, so the
+   default layered import would make `h1`, `body` and `*` rules override utilities. */
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css';
+
+/* Tailwind 4 applies hover only on hover-capable devices; keep Tailwind 3's behaviour. */
+@custom-variant hover (&:hover);
+
+/* Tailwind 4's space-y has no specificity, so element rules and a child's own margins
+   override it. Keep Tailwind 3's: the gap goes above every child but the first. */
+@utility space-y-* {
+  & > :not([hidden]) ~ :not([hidden]) {
+    margin-top: calc(var(--spacing) * --value(number));
+    margin-bottom: 0;
+  }
+  :where(&) > :first-child {
+    margin-bottom: 0;
+  }
+}
+
+@theme {
+  /* Tailwind 3 palette values for the colours in use; Tailwind 4's are different colours. */
+  --color-gray-200: #e5e7eb;
+  --color-zinc-100: #f4f4f5;
+  --color-zinc-200: #e4e4e7;
+  --color-zinc-300: #d4d4d8;
+  --color-zinc-400: #a1a1aa;
+  --color-zinc-500: #71717a;
+  --color-zinc-600: #52525b;
+  --color-zinc-700: #3f3f46;
+  --color-zinc-800: #27272a;
+  --color-zinc-900: #18181b;
+  --color-zinc-950: #09090b;
+  --color-red-100: #fee2e2;
+  --color-red-200: #fecaca;
+  --color-red-300: #fca5a5;
+  --color-red-400: #f87171;
+  --color-red-500: #ef4444;
+  --color-red-800: #991b1b;
+  --color-red-900: #7f1d1d;
+  --color-red-950: #450a0a;
+  --color-orange-400: #fb923c;
+  --color-orange-500: #f97316;
+  --color-orange-800: #9a3412;
+  --color-orange-900: #7c2d12;
+  --color-amber-100: #fef3c7;
+  --color-amber-200: #fde68a;
+  --color-amber-300: #fcd34d;
+  --color-amber-400: #fbbf24;
+  --color-amber-500: #f59e0b;
+  --color-amber-800: #92400e;
+  --color-yellow-100: #fef9c3;
+  --color-yellow-200: #fef08a;
+  --color-yellow-400: #facc15;
+  --color-yellow-500: #eab308;
+  --color-yellow-700: #a16207;
+  --color-yellow-800: #854d0e;
+  --color-yellow-900: #713f12;
+  --color-yellow-950: #422006;
+  --color-green-400: #4ade80;
+  --color-green-800: #166534;
+  --color-green-900: #14532d;
+  --color-emerald-200: #a7f3d0;
+  --color-emerald-300: #6ee7b7;
+  --color-emerald-400: #34d399;
+  --color-emerald-500: #10b981;
+  --color-emerald-800: #065f46;
+  --color-emerald-900: #064e3b;
+  --color-emerald-950: #022c22;
+  --color-sky-200: #bae6fd;
+  --color-sky-300: #7dd3fc;
+  --color-sky-400: #38bdf8;
+  --color-sky-500: #0ea5e9;
+  --color-blue-400: #60a5fa;
+  --color-blue-500: #3b82f6;
+  --color-blue-900: #1e3a8a;
+  --color-violet-300: #c4b5fd;
+  --color-violet-400: #a78bfa;
+  --color-violet-500: #8b5cf6;
+  --color-purple-300: #d8b4fe;
+  --color-purple-400: #c084fc;
+  --color-purple-500: #a855f7;
+  --color-gray-400: #9ca3af;
+
+  --color-experience-canvas: rgb(var(--experience-canvas));
+  --color-experience-surface: rgb(var(--experience-surface));
+  --color-experience-raised: rgb(var(--experience-raised));
+  --color-experience-border: rgb(var(--experience-border));
+  --color-experience-text: rgb(var(--experience-text));
+  --color-experience-secondary: rgb(var(--experience-secondary));
+  --color-experience-accent: rgb(var(--experience-gold));
+  --color-experience-focus: rgb(var(--experience-blue));
+
+  --color-gold: #c9a84c;
+  --color-gold-light: #e2c97e;
+  --color-gold-dark: #a07830;
+
+  --color-dome: #5a9bcb;
+  --color-dome-light: #8bbedd;
+  --color-dome-dark: #3d6a8a;
+
+  --color-studio-bg: #0a0a0a;
+  --color-studio-surface: #141414;
+  --color-studio-border: #1e1e1e;
+  --color-studio-muted: #2a2a2a;
+
+  --font-display: 'Playfair Display', serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-sans: 'DM Sans', sans-serif;
+
+  --tracking-tightest: -0.03em;
+  --tracking-tighter: -0.02em;
+  --tracking-tight: -0.015em;
+  --tracking-normal: 0em;
+  --tracking-wide: 0.06em;
+  --tracking-wider: 0.12em;
+  --tracking-widest: 0.2em;
+  --tracking-brand: 0.18em;
+
+  --leading-display: 1.15;
+  --leading-tight: 1.25;
+  --leading-snug: 1.4;
+  --leading-normal: 1.65;
+  --leading-relaxed: 1.75;
+
+  --text-2xs: 10px;
+  --text-2xs--line-height: 1.4;
+  --text-2xs--letter-spacing: 0.08em;
+  --text-xs: 12px;
+  --text-xs--line-height: 1.5;
+  --text-sm: 14px;
+  --text-sm--line-height: 1.55;
+  --text-base: 15px;
+  --text-base--line-height: 1.65;
+  --text-lg: 17px;
+  --text-lg--line-height: 1.5;
+  --text-xl: 20px;
+  --text-xl--line-height: 1.4;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 1.25;
+  --text-2xl--letter-spacing: -0.015em;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 1.2;
+  --text-3xl--letter-spacing: -0.02em;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 1.15;
+  --text-4xl--letter-spacing: -0.025em;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 1.1;
+  --text-5xl--letter-spacing: -0.03em;
+}
+
+/* Tailwind 3 defaults that Tailwind 4 changed. */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200);
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-gray-400);
+  }
+  input,
+  select,
+  textarea {
+    background-color: field;
+  }
+  th,
+  td {
+    padding: 1px;
+  }
+  :where(button:not(:disabled), [role='button']:not(:disabled)) {
+    cursor: pointer;
+  }
+}
 
 /* ─── Design tokens ────────────────────────────────────────── */
 :root {

@@ -77,7 +77,7 @@ function ChipInput({ chips, onChange, placeholder = 'Type and press Enter…', s
           onKeyDown={handleKeyDown}
           onBlur={() => { if (input.trim()) addChip(input); }}
           placeholder={chips.length === 0 ? placeholder : ''}
-          className="flex-1 min-w-[120px] bg-transparent text-white text-sm placeholder-zinc-600 focus:outline-none"
+          className="flex-1 min-w-[120px] bg-transparent text-white text-sm placeholder-zinc-600 focus:outline-hidden"
         />
       </div>
 
@@ -164,7 +164,7 @@ function SingleChipSelect({ value, onChange, suggestions, placeholder = 'Type or
             onKeyDown={handleKeyDown}
             onBlur={() => { if (input.trim()) commit(input); }}
             placeholder={placeholder}
-            className="w-full bg-studio-muted border border-studio-border text-white placeholder-zinc-600 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-dome transition-colors"
+            className="w-full bg-studio-muted border border-studio-border text-white placeholder-zinc-600 rounded-lg px-4 py-3 text-sm focus:outline-hidden focus:border-dome transition-colors"
           />
           {filtered.length > 0 && (
             <div className="flex flex-wrap gap-1.5 mt-2">
@@ -328,7 +328,7 @@ export default function ProfileEditDrawer({ open, onClose, initialData }: Props)
               onChange={(e) => setAlias(e.target.value)}
               maxLength={120}
               placeholder="e.g. DJ Nova, The Kid"
-              className="w-full bg-studio-muted border border-studio-border text-white placeholder-zinc-600 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-dome transition-colors"
+              className="w-full bg-studio-muted border border-studio-border text-white placeholder-zinc-600 rounded-lg px-4 py-3 text-sm focus:outline-hidden focus:border-dome transition-colors"
             />
           </div>
 
@@ -344,7 +344,7 @@ export default function ProfileEditDrawer({ open, onClose, initialData }: Props)
               maxLength={2000}
               placeholder="Tell your story — where you're from, what drives your sound, where you're headed..."
               rows={4}
-              className="w-full bg-studio-muted border border-studio-border text-white placeholder-zinc-600 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-dome transition-colors resize-none"
+              className="w-full bg-studio-muted border border-studio-border text-white placeholder-zinc-600 rounded-lg px-4 py-3 text-sm focus:outline-hidden focus:border-dome transition-colors resize-none"
             />
             <p className="mt-1 text-right text-xs text-zinc-600">{bio.length}/2000</p>
           </div>

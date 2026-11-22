@@ -61,14 +61,14 @@ export default function MaintenanceFinancePage() {
               <MaintenanceMetricCard icon={AlertTriangle} label="Wallet drift" value={data.totals.wallet_drift_count} tone={data.totals.wallet_drift_count > 0 ? 'amber' : 'gold'} />
             </div>
 
-            <article className={`mt-5 rounded-2xl border p-5 ${data.ledger_reconciliation.healthy ? 'border-emerald-500/15 bg-emerald-500/[.035]' : 'border-red-500/20 bg-red-500/[.04]'}`}>
+            <article className={`mt-5 rounded-2xl border p-5 ${data.ledger_reconciliation.healthy ? 'border-emerald-500/15 bg-emerald-500/[.035]' : 'border-red-500/20 bg-red-500/4'}`}>
               <div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-2">{data.ledger_reconciliation.healthy?<CheckCircle2 size={14} className="text-emerald-400"/>:<AlertTriangle size={14} className="text-red-400"/>}<h2 className="text-sm font-semibold">Double-entry reconciliation</h2></div><span className={`text-[9px] font-mono uppercase ${data.ledger_reconciliation.healthy?'text-emerald-400':'text-red-400'}`}>{data.ledger_reconciliation.healthy?'Balanced':'Exceptions found'}</span></div>
-              <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">{data.ledger_reconciliation.accounts.map(account=><div key={account.account_code} className="rounded-xl border border-white/[.05] bg-black/20 p-3"><p className="text-[8px] font-mono uppercase text-zinc-600">{account.account_code.replaceAll('_',' ')}</p><p className="mt-2 text-sm">{usd(Math.abs(account.balance))}</p><p className="mt-1 text-[8px] text-zinc-700">{account.entries} entries · {account.balance>=0?'debit':'credit'} balance</p></div>)}</div>
+              <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">{data.ledger_reconciliation.accounts.map(account=><div key={account.account_code} className="rounded-xl border border-white/5 bg-black/20 p-3"><p className="text-[8px] font-mono uppercase text-zinc-600">{account.account_code.replaceAll('_',' ')}</p><p className="mt-2 text-sm">{usd(Math.abs(account.balance))}</p><p className="mt-1 text-[8px] text-zinc-700">{account.entries} entries · {account.balance>=0?'debit':'credit'} balance</p></div>)}</div>
               {!data.ledger_reconciliation.healthy&&<p className="mt-4 text-[10px] text-red-300">{data.ledger_reconciliation.unbalanced_transactions.length} unbalanced · {data.ledger_reconciliation.missing_payment_entries.length} payments missing · {data.ledger_reconciliation.missing_topup_entries.length} top-ups missing</p>}
             </article>
 
             {data.totals.wallet_drift_count > 0 && (
-              <article className="mt-5 rounded-2xl border border-amber-500/20 bg-amber-500/[.04] p-5">
+              <article className="mt-5 rounded-2xl border border-amber-500/20 bg-amber-500/4 p-5">
                 <div className="mb-4 flex items-center gap-2">
                   <AlertTriangle size={14} className="text-amber-400" />
                   <h2 className="text-sm font-semibold text-amber-300">Wallet reconciliation exceptions</h2>
@@ -86,7 +86,7 @@ export default function MaintenanceFinancePage() {
               </article>
             )}
             {data.totals.wallet_drift_count === 0 && (
-              <div className="mt-5 flex items-center gap-2 rounded-2xl border border-emerald-500/15 bg-emerald-500/[.04] px-5 py-3 text-[10px] text-emerald-400">
+              <div className="mt-5 flex items-center gap-2 rounded-2xl border border-emerald-500/15 bg-emerald-500/4 px-5 py-3 text-[10px] text-emerald-400">
                 <CheckCircle2 size={13} /> All wallet balances reconciled against their transaction history.
               </div>
             )}
@@ -94,27 +94,27 @@ export default function MaintenanceFinancePage() {
             {data.providers.length > 0 && (
               <div className="mt-5 flex flex-wrap gap-2">
                 {data.providers.map((p) => (
-                  <span key={p.provider} className="rounded-full border border-white/[.06] px-3 py-1.5 text-[9px] uppercase text-zinc-400">
+                  <span key={p.provider} className="rounded-full border border-white/6 px-3 py-1.5 text-[9px] uppercase text-zinc-400">
                     {p.provider} · {p.count} · {usd(p.volume)}
                   </span>
                 ))}
               </div>
             )}
 
-            <article className="mt-5 overflow-x-auto rounded-2xl border border-white/[.065] bg-studio-surface p-5">
+            <article className="mt-5 overflow-x-auto rounded-2xl border border-white/6.5 bg-studio-surface p-5">
               <div className="mb-5">
                 <h2 className="text-sm font-semibold">Payments</h2>
                 <p className="mt-1 text-[10px] text-zinc-700">Every booking payment, wallet-funded or Stripe-paid.</p>
               </div>
               <table className="w-full min-w-[820px] text-left">
                 <thead>
-                  <tr className="border-b border-white/[.06] text-[8px] uppercase text-zinc-700">
+                  <tr className="border-b border-white/6 text-[8px] uppercase text-zinc-700">
                     {['Studio / artist', 'Provider', 'Amount', 'Status', 'Date'].map((x) => <th className="pb-3" key={x}>{x}</th>)}
                   </tr>
                 </thead>
                 <tbody>
                   {data.payments.map((p) => (
-                    <tr key={p.id} className="border-b border-white/[.04] text-[10px]">
+                    <tr key={p.id} className="border-b border-white/4 text-[10px]">
                       <td className="py-4"><b>{p.artist}</b><p className="mt-1 text-[8px] text-zinc-700">{p.studio}</p></td>
                       <td className="text-zinc-500">{p.provider}</td>
                       <td>{usd(p.amount_usd)}{p.refunded_usd>0&&<p className="mt-1 text-[8px] text-violet-300">{usd(p.refunded_usd)} refunded</p>}</td>

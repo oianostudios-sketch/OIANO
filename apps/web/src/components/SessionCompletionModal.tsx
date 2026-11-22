@@ -36,7 +36,7 @@ interface SessionCompletionModalProps {
   onClose: () => void;
 }
 
-const inputClass = 'w-full bg-studio-bg border border-studio-border text-white text-sm placeholder-zinc-700 rounded-lg px-3 py-2 focus:outline-none focus:border-dome';
+const inputClass = 'w-full bg-studio-bg border border-studio-border text-white text-sm placeholder-zinc-700 rounded-lg px-3 py-2 focus:outline-hidden focus:border-dome';
 const labelClass = 'label-mono text-zinc-500 mb-1.5 block';
 
 export default function SessionCompletionModal({ booking, onClose }: SessionCompletionModalProps) {

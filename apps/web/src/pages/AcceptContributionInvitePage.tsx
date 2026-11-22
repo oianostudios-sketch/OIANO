@@ -21,7 +21,7 @@ export default function AcceptContributionInvitePage() {
   });
 
   return <main className="grid min-h-screen place-items-center bg-studio-bg p-5 text-white">
-    <section className="w-full max-w-md rounded-3xl border border-white/[.08] bg-studio-surface p-8 text-center">
+    <section className="w-full max-w-md rounded-3xl border border-white/8 bg-studio-surface p-8 text-center">
       <UsersRound size={24} className="mx-auto text-violet-300"/>
       <p className="mt-6 text-[9px] font-mono uppercase tracking-[.25em] text-zinc-600">Contribution invitation</p>
       <h1 className="mt-3 font-display text-3xl">Join the work</h1>

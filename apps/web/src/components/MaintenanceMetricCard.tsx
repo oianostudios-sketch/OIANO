@@ -28,7 +28,7 @@ export default function MaintenanceMetricCard({
   return (
     <Tag
       onClick={onClick}
-      className={`metric-enter group rounded-2xl border border-white/[.065] bg-studio-surface p-5 text-left transition${onClick ? ' hover:-translate-y-0.5 hover:border-white/[.12] focus:outline-none focus:ring-2 focus:ring-dome/20' : ''}`}
+      className={`metric-enter group rounded-2xl border border-white/6.5 bg-studio-surface p-5 text-left transition${onClick ? ' hover:-translate-y-0.5 hover:border-white/12 focus:outline-hidden focus:ring-2 focus:ring-dome/20' : ''}`}
     >
       <div className="flex items-center justify-between">
         <span className="relative grid h-8 w-8 place-items-center rounded-lg bg-white/[.035]">
