@@ -18,7 +18,7 @@ cardRouter.get('/:id/card.png', authenticate, async (req: Request, res: Response
       ? { artist: { user_id: userId } }
       : { studio_id: (await resolveStaffStudio(userId)).id };
     const booking = await prisma.booking.findFirst({
-      where: { id: req.params.id, ...accessWhere },
+      where: { id: String(req.params.id), ...accessWhere },
       include: {
         artist:   { select: { name: true, alias: true } },
         room:     { select: { name: true } },

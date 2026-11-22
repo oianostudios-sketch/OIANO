@@ -70,7 +70,7 @@ engineersRouter.get('/:id', authenticate, async (req: Request, res: Response, ne
   try {
     // Keep the named endpoint reachable even though this legacy parameter
     // route is declared first.
-    if (req.params.id === 'runsheet') return next();
+    if (String(req.params.id) === 'runsheet') return next();
     const role = (req as any).userRole as string;
     const requestedStudioId = typeof req.query.studio_id === 'string' ? req.query.studio_id : undefined;
     const studioId = role === 'STUDIO_ADMIN' || role === 'ENGINEER'
@@ -79,7 +79,7 @@ engineersRouter.get('/:id', authenticate, async (req: Request, res: Response, ne
     if (!studioId) throw new AppError('studio_id is required', 400);
     const engineer = await prisma.engineer.findFirst({
       where: {
-        id: req.params.id,
+        id: String(req.params.id),
         studio_id: studioId,
       },
       select: engineerSelectFor(role),

@@ -154,7 +154,7 @@ studioClockRouter.get('/', authenticate, requireRole('STUDIO_ADMIN', 'ENGINEER')
 studioClockRouter.post('/sessions/:id/activity', authenticate, requireRole('STUDIO_ADMIN', 'ENGINEER'), async (req, res, next) => {
   try {
     const { note, source } = ActivityPingSchema.parse(req.body);
-    const bookingId = req.params.id;
+    const bookingId = String(req.params.id);
 
     const studio = await resolveStaffStudio((req as any).userId);
     const booking = await prisma.booking.findFirst({ where: { id: bookingId, studio_id: studio.id } });

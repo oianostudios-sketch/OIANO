@@ -125,7 +125,7 @@ connectRouter.get('/:id', requireAuth, async (req, res, next) => {
 
     const connection = await prisma.passportConnection.findFirst({
       where: {
-        id: req.params.id,
+        id: String(req.params.id),
         OR: [
           { initiator_id: myArtistId },
           { recipient_id: myArtistId },
@@ -160,7 +160,7 @@ connectRouter.post('/:id/messages', requireAuth, async (req, res, next) => {
 
     const connection = await prisma.passportConnection.findFirst({
       where: {
-        id: req.params.id,
+        id: String(req.params.id),
         OR: [
           { initiator_id: myArtistId },
           { recipient_id: myArtistId },
@@ -225,7 +225,7 @@ connectRouter.patch('/:id/status', requireAuth, async (req, res, next) => {
     const myArtistId = await getArtistId((req as any).userId!);
 
     const connection = await prisma.passportConnection.findFirst({
-      where: { id: req.params.id, recipient_id: myArtistId },
+      where: { id: String(req.params.id), recipient_id: myArtistId },
     });
 
     if (!connection) throw new AppError('Connection not found', 404);

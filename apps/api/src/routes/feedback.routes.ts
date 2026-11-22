@@ -46,7 +46,7 @@ const StatusBody = z.object({ status: z.enum(['OPEN', 'REVIEWED', 'RESOLVED']) }
 feedbackRouter.patch('/:id', requireRole('OIANO_ADMIN'), async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { status } = StatusBody.parse(req.body);
-    const feedback = await prisma.feedback.update({ where: { id: req.params.id }, data: { status } });
+    const feedback = await prisma.feedback.update({ where: { id: String(req.params.id) }, data: { status } });
     res.json(feedback);
   } catch (err) { next(err); }
 });
