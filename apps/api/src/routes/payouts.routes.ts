@@ -36,7 +36,7 @@ function getStripe() {
   const key = process.env.STRIPE_SECRET_KEY;
   // A key alone does not switch payouts on; STRIPE_ENABLED does.
   if (process.env.STRIPE_ENABLED !== 'true' || !key) throw new AppError('Stripe is not configured', 503);
-  return new Stripe(key, { apiVersion: '2026-06-24.dahlia' });
+  return new Stripe(key, { apiVersion: '2026-11-18.endive' });
 }
 
 // GET /api/payouts/balance — what OIANO currently owes this studio, and whether

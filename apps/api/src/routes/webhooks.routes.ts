@@ -1,4 +1,4 @@
-﻿import { Router } from 'express';
+import { Router } from 'express';
 import Stripe from 'stripe';
 import { prisma } from '../lib/prisma';
 import { AppError } from '../lib/errors';
@@ -58,7 +58,7 @@ webhooksRouter.post('/stripe', async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
-// â”€â”€ Handlers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Handlers ──────────────────────────────────────────────────────────────────
 
 async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
   const type = session.metadata?.type;
@@ -150,14 +150,14 @@ async function handleBookingPayment(session: Stripe.Checkout.Session) {
     return;
   }
 
-  // 5. Email receipt â€” outside transaction, non-fatal
+  // 5. Email receipt — outside transaction, non-fatal
   if (booking.artist?.user?.email) {
     sendReceiptEmail(booking.artist.user.email, booking).catch((e) =>
       console.error('[email] receipt failed:', e?.message),
     );
   }
 
-  // 6. Live signal â€” booking payments previously had no SSE reach at all,
+  // 6. Live signal — booking payments previously had no SSE reach at all,
   // unlike wallet top-ups just below in handleWalletTopUp(). Payment arriving
   // should register immediately, not just on next poll/reload.
   if (booking.artist?.user_id) {
@@ -330,7 +330,7 @@ async function handleRefund(charge: Stripe.Charge) {
   });
 }
 
-// â”€â”€ Stripe event construction â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Stripe event construction ─────────────────────────────────────────────────
 
 function constructEvent(rawBody: Buffer, signature: string | undefined): Stripe.Event {
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
@@ -338,7 +338,7 @@ function constructEvent(rawBody: Buffer, signature: string | undefined): Stripe.
   if (!signature) throw new AppError('Missing Stripe-Signature header', 400);
 
   try {
-    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY ?? '', { apiVersion: '2026-06-24.dahlia' });
+    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY ?? '', { apiVersion: '2026-11-18.endive' });
     return stripe.webhooks.constructEvent(rawBody, signature, secret);
   } catch (err: any) {
     throw new AppError(`Webhook signature verification failed: ${err.message}`, 400);
