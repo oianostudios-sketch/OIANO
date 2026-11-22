@@ -28,7 +28,7 @@ function getStripe() {
   const key = process.env.STRIPE_SECRET_KEY;
   // A key alone does not switch card payments on; STRIPE_ENABLED does.
   if (process.env.STRIPE_ENABLED !== 'true' || !key) throw new AppError('Stripe is not configured', 503);
-  return new Stripe(key, { apiVersion: '2026-11-18.endive' });
+  return new Stripe(key, { apiVersion: '2026-06-24.dahlia' });
 }
 
 // ── POST /api/payments/stripe/checkout-session ────────────────────────────────
@@ -65,8 +65,7 @@ paymentsRouter.post('/stripe/checkout-session', async (req: any, res, next) => {
     // and two open sessions for the same booking can both be paid (A03).
     const previousRef = booking.payment?.status === 'PROCESSING' ? booking.payment.provider_ref : null;
     const previous = previousRef ? await stripe.checkout.sessions.retrieve(previousRef) : null;
-    const previousStatus = previous && (previous.status === 'open' || previous.status === 'complete' || previous.status === 'expired') ? (previous.status as 'open' | 'complete' | 'expired') : null;
-    const plan = planCheckout(previous && { status: previousStatus, amountTotal: previous.amount_total }, amountCents);
+    const plan = planCheckout(previous && { status: previous.status, amountTotal: previous.amount_total }, amountCents);
     if (plan === 'IN_FLIGHT') throw new AppError('A payment for this booking is already being processed', 409);
     if (plan === 'REUSE' && previous?.url) {
       return res.json({ checkout_url: previous.url, booking_id, session_id: previous.id });
@@ -74,7 +73,7 @@ paymentsRouter.post('/stripe/checkout-session', async (req: any, res, next) => {
     if ((plan === 'REUSE' || plan === 'REPLACE') && previous) await stripe.checkout.sessions.expire(previous.id);
 
     const session = await stripe.checkout.sessions.create({
-      allowed_payment_method_types: ['card'],
+      payment_method_types: ['card'],
       mode: 'payment',
       customer_email: booking.artist?.user?.email ?? undefined,
       line_items: [
@@ -151,7 +150,7 @@ paymentsRouter.post('/wallet/top-up', async (req: any, res, next) => {
     const frontendUrl = process.env.FRONTEND_URL ?? 'http://localhost:5173';
 
     const session = await stripe.checkout.sessions.create({
-      allowed_payment_method_types: ['card'],
+      payment_method_types: ['card'],
       mode: 'payment',
       customer_email: artist.user?.email ?? undefined,
       line_items: [

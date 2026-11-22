@@ -12,7 +12,9 @@ system:
 
 - `POST /api/payments/stripe/checkout-session` — creates a Stripe Checkout
   session for a single booking's total. On success, Stripe redirects back
-  and the webhook below marks the booking paid.
+  and the webhook below marks the booking paid. Sessions accept cards only.
+  Stripe 23 removes the setting that does this, so that upgrade is a separate
+  migration: see `docs/status/2026-11-22-stripe-23-deferred.md`.
 - The record of a booking payment is the legacy `Payment` model
   (`prisma/schema.prisma`), one row per booking (`booking_id` is unique).
   `Payment.status` answers "did this booking get paid?" while the financial
