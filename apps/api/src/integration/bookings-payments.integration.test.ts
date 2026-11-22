@@ -1,4 +1,4 @@
-import assert from 'node:assert/strict';
+﻿import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { AddressInfo } from 'node:net';
 import jwt from 'jsonwebtoken';
@@ -31,7 +31,7 @@ test('bookings, access scope and Stripe webhooks hold their invariants', async (
   const database = new URL(process.env.DATABASE_URL!);
   assert.match(`${database.pathname}/${database.searchParams.get('schema') ?? ''}`, /(^|[/_-])test([/_-]|$)/i);
 
-  const [{ app }, { prisma }] = await Promise.all([import('../app'), import('../lib/prisma')]);
+  const [{ app }, { prisma }] = await Promise.all([Promise.resolve(require('../app') as typeof import('../app')), Promise.resolve(require('../lib/prisma') as typeof import('../lib/prisma'))]);
   const server = app.listen(0, '127.0.0.1');
   await new Promise<void>((resolve) => server.once('listening', resolve));
   t.after(async () => {
@@ -343,7 +343,7 @@ test('bookings, access scope and Stripe webhooks hold their invariants', async (
   // A01, fixed: a live update reaches the people entitled to what it describes,
   // once each. Studio beta must hear nothing about studio alpha.
   await t.test('live updates reach only the people entitled to them, once each', async () => {
-    const { broadcastToUser } = await import('../routes/notifications.routes');
+    const { broadcastToUser } = await Promise.resolve(require('../routes/notifications.routes') as typeof import('../routes/notifications.routes'));
     const adminBeta = await staff('admin-beta', 'STUDIO_ADMIN', beta.studio.id);
     const operator = await prisma.user.create({ data: { email: email('operator'), role: 'OIANO_ADMIN' } });
     // A membership alone is not enough. The booking routes still treat a producer

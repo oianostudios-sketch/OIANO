@@ -1,4 +1,4 @@
-import { Router } from 'express';
+﻿import { Router } from 'express';
 import Stripe from 'stripe';
 import { prisma } from '../lib/prisma';
 import { AppError } from '../lib/errors';
@@ -58,7 +58,7 @@ webhooksRouter.post('/stripe', async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
-// ── Handlers ──────────────────────────────────────────────────────────────────
+// â”€â”€ Handlers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
   const type = session.metadata?.type;
@@ -150,14 +150,14 @@ async function handleBookingPayment(session: Stripe.Checkout.Session) {
     return;
   }
 
-  // 5. Email receipt — outside transaction, non-fatal
+  // 5. Email receipt â€” outside transaction, non-fatal
   if (booking.artist?.user?.email) {
     sendReceiptEmail(booking.artist.user.email, booking).catch((e) =>
       console.error('[email] receipt failed:', e?.message),
     );
   }
 
-  // 6. Live signal — booking payments previously had no SSE reach at all,
+  // 6. Live signal â€” booking payments previously had no SSE reach at all,
   // unlike wallet top-ups just below in handleWalletTopUp(). Payment arriving
   // should register immediately, not just on next poll/reload.
   if (booking.artist?.user_id) {
@@ -232,7 +232,7 @@ async function handleWalletTopUp(session: Stripe.Checkout.Session) {
   const artistEmail = wallet.artist?.user?.email;
   const newBalance  = Number(wallet.balance_usd);
   if (artistEmail) {
-    const { sendTopUpEmail } = await import('../services/email.service');
+    const { sendTopUpEmail } = await Promise.resolve(require('../services/email.service') as typeof import('../services/email.service'));
     sendTopUpEmail(artistEmail, amount, newBalance).catch((e) =>
       console.error('[email] top-up confirmation failed:', e?.message),
     );
@@ -330,7 +330,7 @@ async function handleRefund(charge: Stripe.Charge) {
   });
 }
 
-// ── Stripe event construction ─────────────────────────────────────────────────
+// â”€â”€ Stripe event construction â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 function constructEvent(rawBody: Buffer, signature: string | undefined): Stripe.Event {
   const secret = process.env.STRIPE_WEBHOOK_SECRET;

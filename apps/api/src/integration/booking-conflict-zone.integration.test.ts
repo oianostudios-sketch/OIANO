@@ -1,4 +1,4 @@
-import assert from 'node:assert/strict';
+﻿import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { AddressInfo } from 'node:net';
 import jwt from 'jsonwebtoken';
@@ -12,7 +12,7 @@ test('session dates the API states are in the studio time zone', async (t) => {
   const database = new URL(process.env.DATABASE_URL!);
   assert.match(`${database.pathname}/${database.searchParams.get('schema') ?? ''}`, /(^|[/_-])test([/_-]|$)/i);
 
-  const [{ app }, { prisma }] = await Promise.all([import('../app'), import('../lib/prisma')]);
+  const [{ app }, { prisma }] = await Promise.all([Promise.resolve(require('../app') as typeof import('../app')), Promise.resolve(require('../lib/prisma') as typeof import('../lib/prisma'))]);
   const server = app.listen(0, '127.0.0.1');
   await new Promise<void>((resolve) => server.once('listening', resolve));
   t.after(async () => {
@@ -47,7 +47,7 @@ test('session dates the API states are in the studio time zone', async (t) => {
     });
     const body = (await response.json()) as { error?: string };
     assert.equal(response.status, 409, JSON.stringify(body));
-    assert.equal(body.error, 'Time slot not available on 2030-10-15, 09:00–11:00 (Pacific/Auckland)');
+    assert.equal(body.error, 'Time slot not available on 2030-10-15, 09:00â€“11:00 (Pacific/Auckland)');
   });
 
   await t.test('the artist is notified of a confirmed session on the studio clock', async () => {

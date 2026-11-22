@@ -1,4 +1,4 @@
-// apps/api/src/controllers/bookings.controller.ts
+﻿// apps/api/src/controllers/bookings.controller.ts
 import { Request, Response, NextFunction } from 'express';
 import { z } from 'zod';
 import type { Prisma } from '@prisma/client';
@@ -30,7 +30,7 @@ import { buildNextActionContext, buildSessionSummaryContext } from '../intellige
 import { evaluateStudioPolicies, type PolicyContract } from '../lib/studioPolicyEngine';
 
 const CreateBookingSchema = z.object({
-  // Room/service/engineer ids are plain strings, not enforced-UUID — the
+  // Room/service/engineer ids are plain strings, not enforced-UUID â€” the
   // seeded rooms, services, and engineers all use human-readable ids like
   // "room-studio-a", "svc-recording", "eng-marcus" (see prisma/seed.ts).
   // Requiring .uuid() here rejected every real booking against seed data.
@@ -131,14 +131,14 @@ export async function getBookings(req: Request, res: Response, next: NextFunctio
     let bookings: unknown[];
     let total: number;
 
-    // Optional date-range filter — used by calendar view
+    // Optional date-range filter â€” used by calendar view
     const fromParam = req.query.from as string | undefined;
     const toParam   = req.query.to   as string | undefined;
     const dateRange = fromParam && toParam
       ? { starts_at: { gte: new Date(fromParam), lte: new Date(toParam) } }
       : {};
 
-    // Shared include shape — every role except ARTIST also gets `artist`
+    // Shared include shape â€” every role except ARTIST also gets `artist`
     // (an artist already knows who they are; everyone else needs it).
     // The studio's zone comes with every booking so its times read in the
     // studio's clock wherever the viewer is.
@@ -153,7 +153,7 @@ export async function getBookings(req: Request, res: Response, next: NextFunctio
         prisma.booking.count({ where }),
       ]);
     } else if (role === 'PRODUCER') {
-      // A Producer has no bookings of their own — only bookings the artist
+      // A Producer has no bookings of their own â€” only bookings the artist
       // attached to a project they own (artist-projects.routes.ts).
       const producer = await prisma.producer.findUnique({ where: { user_id: userId } });
       if (!producer) throw new AppError('Producer profile not found', 404);
@@ -163,7 +163,7 @@ export async function getBookings(req: Request, res: Response, next: NextFunctio
         prisma.booking.count({ where }),
       ]);
     } else if (role === 'OIANO_ADMIN') {
-      // Network-wide superuser — no studio filter, same as maintenance.routes.ts.
+      // Network-wide superuser â€” no studio filter, same as maintenance.routes.ts.
       const where = { ...dateRange };
       [bookings, total] = await Promise.all([
         prisma.booking.findMany({ where, include: staffInclude, orderBy: { starts_at: 'asc' }, take, skip }),
@@ -178,7 +178,7 @@ export async function getBookings(req: Request, res: Response, next: NextFunctio
         prisma.booking.count({ where }),
       ]);
     } else {
-      // Every real role is handled explicitly above — this only fires for a
+      // Every real role is handled explicitly above â€” this only fires for a
       // JWT with a role string that doesn't match any known role, which
       // shouldn't happen in practice. Fail loudly rather than silently
       // guessing "must be an artist" (the previous behavior, AUD-015).
@@ -221,7 +221,7 @@ export async function getBookingById(req: Request, res: Response, next: NextFunc
 
     // Ownership guard: ARTISTs can only see their own bookings
     if (userRole === 'ARTIST' && booking.artist?.user_id !== userId) {
-      throw new AppError('Booking not found', 404); // 404 not 403 — don't reveal existence
+      throw new AppError('Booking not found', 404); // 404 not 403 â€” don't reveal existence
     }
     if (['STUDIO_ADMIN', 'ENGINEER'].includes(userRole)) {
       const studio = await resolveStaffStudio(userId);
@@ -246,13 +246,13 @@ export async function getBookingById(req: Request, res: Response, next: NextFunc
   }
 }
 
-// GET /api/bookings/:id/next-action — intelligence layer, V1 capability 1.
+// GET /api/bookings/:id/next-action â€” intelligence layer, V1 capability 1.
 // Read-only: suggests, never performs. Same ownership/studio-scope guard as
 // getBookingById above, deliberately duplicated rather than shared, so this
 // endpoint's authorization can never silently drift from the endpoint it
 // mirrors just because someone edits one and not the other. If AI is
 // disabled or unavailable this returns {enabled:false}/{enabled:true,
-// result:null} — never an error — so the frontend has a normal, always-safe
+// result:null} â€” never an error â€” so the frontend has a normal, always-safe
 // state to render.
 export async function getBookingNextAction(req: Request, res: Response, next: NextFunction) {
   try {
@@ -281,7 +281,7 @@ export async function getBookingNextAction(req: Request, res: Response, next: Ne
 
     // Ownership guard: ARTISTs can only see their own bookings
     if (userRole === 'ARTIST' && booking.artist?.user_id !== userId) {
-      throw new AppError('Booking not found', 404); // 404 not 403 — don't reveal existence
+      throw new AppError('Booking not found', 404); // 404 not 403 â€” don't reveal existence
     }
     if (['STUDIO_ADMIN', 'ENGINEER'].includes(userRole)) {
       const studio = await resolveStaffStudio(userId);
@@ -318,10 +318,10 @@ export async function getBookingNextAction(req: Request, res: Response, next: Ne
   }
 }
 
-// GET /api/bookings/:id/session-summary — intelligence layer, V1 capability 2.
+// GET /api/bookings/:id/session-summary â€” intelligence layer, V1 capability 2.
 // Same guard as getBookingNextAction, deliberately duplicated for the same
 // drift-proofing reason. Passes only structured facts (statuses, counts,
-// track titles) into context — never booking/session notes free text, which
+// track titles) into context â€” never booking/session notes free text, which
 // stays out of scope for V1 exactly as the Stage 1 audit specified.
 export async function getBookingSessionSummary(req: Request, res: Response, next: NextFunction) {
   try {
@@ -471,7 +471,7 @@ export async function createBooking(req: Request, res: Response, next: NextFunct
     }
 
     // Build list of (starts_at, ends_at) for each occurrence, at the same
-    // studio-local time every week. Adding 7 × 24 hours to the first instant
+    // studio-local time every week. Adding 7 Ã— 24 hours to the first instant
     // moved every session after a clock change by an hour.
     const occurrences = weeklyOccurrences(new Date(data.starts_at), new Date(data.ends_at), repeatWeeks, studio.timezone);
     // Only a session lying across a spring-forward gap can collapse here
@@ -495,7 +495,7 @@ export async function createBooking(req: Request, res: Response, next: NextFunct
       });
       if (recurringConflict) {
         // Named on the studio's clock; the server's own zone means nothing to the artist.
-        const clash = `${studioDate(recurringConflict.starts_at, studio.timezone)}, ${studioTime(recurringConflict.starts_at, studio.timezone)}–${studioTime(recurringConflict.ends_at, studio.timezone)}`;
+        const clash = `${studioDate(recurringConflict.starts_at, studio.timezone)}, ${studioTime(recurringConflict.starts_at, studio.timezone)}â€“${studioTime(recurringConflict.ends_at, studio.timezone)}`;
         throw new AppError(`Time slot not available on ${clash} (${studio.timezone})`, 409);
       }
 
@@ -540,7 +540,7 @@ export async function createBooking(req: Request, res: Response, next: NextFunct
       timeout: 30_000,
     });
 
-    // One session.booked per reserved slot — separate from session.completed
+    // One session.booked per reserved slot â€” separate from session.completed
     for (const b of bookings) {
       emitActivityEvent('session.booked', {
         artist_id: artist.id,
@@ -573,7 +573,7 @@ export async function updateBookingStatus(req: Request, res: Response, next: Nex
     // Confirming, cancelling or closing a booking needs MANAGE_BOOKINGS on the membership (C34).
     await requireStudioCapability((req as any).userId, studio.id, 'MANAGE_BOOKINGS', 'Booking management permission required');
 
-    // Scope to studio slug — prevents cross-studio mutations
+    // Scope to studio slug â€” prevents cross-studio mutations
     const existing = await prisma.booking.findFirst({
       where: { id: req.params.id, studio_id: studio.id },
       include: {
@@ -614,7 +614,7 @@ export async function updateBookingStatus(req: Request, res: Response, next: Nex
       }).catch((e) => console.error('[activity] booking.cancelled emit failed:', e?.message));
     }
 
-    // On COMPLETED — update project's last_session_at if booking is tied to one
+    // On COMPLETED â€” update project's last_session_at if booking is tied to one
     if (status === 'COMPLETED' && existing.project_id) {
       prisma.project.update({
         where: { id: existing.project_id },
@@ -625,7 +625,7 @@ export async function updateBookingStatus(req: Request, res: Response, next: Nex
     // Live update for everyone who can read this booking, and nobody else (A01).
     await publishBookingUpdate(booking.id, status);
 
-    // Send transactional email (fire-and-forget — don't block response)
+    // Send transactional email (fire-and-forget â€” don't block response)
     const artistEmail = existing.artist?.user?.email;
     const artistName  = existing.artist?.name ?? 'Artist';
     const service     = existing.service?.name ?? 'Session';
@@ -690,7 +690,7 @@ export async function updateBookingStatus(req: Request, res: Response, next: Nex
   }
 }
 
-// POST /api/bookings/:id/deliver — engineer marks files as delivered
+// POST /api/bookings/:id/deliver â€” engineer marks files as delivered
 const DeliverSchema = z.object({
   file_urls: z.array(z.string().url()).min(1, 'At least one file URL is required'),
   notes: z.string().optional(),
@@ -747,7 +747,7 @@ export async function deliverSessionFiles(req: Request, res: Response, next: Nex
     }
 
     // Email delivery notification
-    const { sendDeliveryEmail } = await import('../services/email.service');
+    const { sendDeliveryEmail } = await Promise.resolve(require('../services/email.service') as typeof import('../services/email.service'));
     const artistEmail = booking.artist?.user?.email;
     const artistName  = booking.artist?.name ?? 'Artist';
     if (artistEmail) {

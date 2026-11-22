@@ -1,4 +1,4 @@
-import assert from 'node:assert/strict';
+﻿import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { AddressInfo } from 'node:net';
 import jwt from 'jsonwebtoken';
@@ -19,7 +19,7 @@ test('sensitive operator actions need the membership capability, not only the ro
   const stripeKey = process.env.STRIPE_SECRET_KEY;
   process.env.STRIPE_SECRET_KEY = '';
 
-  const [{ app }, { prisma }] = await Promise.all([import('../app'), import('../lib/prisma')]);
+  const [{ app }, { prisma }] = await Promise.all([Promise.resolve(require('../app') as typeof import('../app')), Promise.resolve(require('../lib/prisma') as typeof import('../lib/prisma'))]);
   const server = app.listen(0, '127.0.0.1');
   await new Promise<void>((resolve) => server.once('listening', resolve));
   t.after(async () => {

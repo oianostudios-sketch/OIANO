@@ -1,4 +1,4 @@
-import assert from 'node:assert/strict';
+﻿import assert from 'node:assert/strict';
 import type { AddressInfo } from 'node:net';
 import test from 'node:test';
 import bcrypt from 'bcryptjs';
@@ -14,9 +14,9 @@ test('auth, booking payment, and rights operate through real database transactio
   );
 
   const [{ app }, { prisma }, { issuePasswordResetToken }] = await Promise.all([
-    import('../app'),
-    import('../lib/prisma'),
-    import('../lib/passwordResetToken'),
+    Promise.resolve(require('../app') as typeof import('../app')),
+    Promise.resolve(require('../lib/prisma') as typeof import('../lib/prisma')),
+    Promise.resolve(require('../lib/passwordResetToken') as typeof import('../lib/passwordResetToken')),
   ]);
 
   const server = app.listen(0, '127.0.0.1');
@@ -63,7 +63,7 @@ test('auth, booking payment, and rights operate through real database transactio
   const artistId = signup.body.user.artist.id as string;
   const passportCode = signup.body.user.artist.passport.passport_code as string;
 
-  // location must stay private until the artist explicitly opts in — this
+  // location must stay private until the artist explicitly opts in â€” this
   // is the exact gap the geo-foundation work closed on the public endpoint.
   const setLocation = await request('/passport/portfolio', {
     method: 'PATCH',
@@ -266,10 +266,10 @@ test('auth, booking payment, and rights operate through real database transactio
   assert.equal(artistNode?.type, 'ARTIST');
   assert.equal(studioNode?.type, 'STUDIO');
 
-  // Calling the sync again for the same booking must not double-count —
+  // Calling the sync again for the same booking must not double-count â€”
   // idempotency is the whole point of deriving Connections from truth
   // rather than incrementally tracking them.
-  const { syncConnectionFromBooking } = await import('../lib/weave/sync');
+  const { syncConnectionFromBooking } = await Promise.resolve(require('../lib/weave/sync') as typeof import('../lib/weave/sync'));
   await syncConnectionFromBooking(bookingId);
   const resynced = await prisma.weaveConnection.findUnique({ where: { id: weaveConnection!.id }, include: { evidence: true } });
   assert.equal(resynced?.activity_count, 1, 're-syncing the same completed booking must not inflate activity_count');
@@ -364,8 +364,8 @@ test('auth, booking payment, and rights operate through real database transactio
     .find((metric: any) => metric.key === 'trusted_records').value as number;
 
   // Rights agreements and promotional consents both settle on APPROVED. Three
-  // network counters used to query 'ACCEPTED' — a value nothing in this system
-  // has ever written — so every approved agreement and consent was silently
+  // network counters used to query 'ACCEPTED' â€” a value nothing in this system
+  // has ever written â€” so every approved agreement and consent was silently
   // excluded from the "trusted records" totals. Asserting the key exists (just
   // above) never caught it, because the key existed and the value was wrong.
   // Drive both lifecycles through the real endpoints and assert the totals move.
@@ -380,7 +380,7 @@ test('auth, booking payment, and rights operate through real database transactio
     body: JSON.stringify({ action: 'APPROVE' }),
   });
   assert.equal(artistRightsApproval.response.status, 200);
-  // One holder approving is not enough — the agreement only settles once every
+  // One holder approving is not enough â€” the agreement only settles once every
   // named holder has answered, so it must still be PROPOSED here.
   assert.equal(artistRightsApproval.body.status, 'PROPOSED');
 
@@ -390,7 +390,7 @@ test('auth, booking payment, and rights operate through real database transactio
   const producerDecision = await prisma.rightsDecision.findFirstOrThrow({
     where: { agreement_id: agreementId, status: 'PENDING' },
   });
-  const { respondToNamedRightsShare } = await import('../lib/rightsDecision');
+  const { respondToNamedRightsShare } = await Promise.resolve(require('../lib/rightsDecision') as typeof import('../lib/rightsDecision'));
   const settledAgreement = await respondToNamedRightsShare({
     agreementId, userId: producerDecision.holder_user_id, action: 'APPROVE',
   });
@@ -505,7 +505,7 @@ test('auth, booking payment, and rights operate through real database transactio
   // The clock's DAW ping and the delivery flow write the same session-log
   // column. The ping used to replace it, so each save destroyed the delivered
   // notes and every earlier ping. Both writers now go through the session-log
-  // domain, where appending is its own operation — assert the log accumulates.
+  // domain, where appending is its own operation â€” assert the log accumulates.
   for (const take of ['take one', 'take two']) {
     const ping = await request(`/studio-clock/sessions/${deliveredBookingId}/activity`, {
       method: 'POST',
@@ -521,7 +521,7 @@ test('auth, booking payment, and rights operate through real database transactio
   assert.match(pingedLog.notes ?? '', /take two/, 'each ping must append rather than replace the previous one');
   assert.ok(pingedLog.started_at, 'the session log must carry the booking start time whichever writer created it');
 
-  // Bodies are parsed at this boundary now — an over-long note is rejected
+  // Bodies are parsed at this boundary now â€” an over-long note is rejected
   // rather than concatenated into the stored column.
   const oversizedPing = await request(`/studio-clock/sessions/${deliveredBookingId}/activity`, {
     method: 'POST',
@@ -534,8 +534,8 @@ test('auth, booking payment, and rights operate through real database transactio
   assert.equal(artistMaintenanceAttempt.response.status, 403);
 
   // One call answering where the caller is and what to do next. Every page used
-  // to rebuild this in the browser — the artist dashboard runs eight queries and
-  // assembles meaning client-side — and the only deterministic guidance in the
+  // to rebuild this in the browser â€” the artist dashboard runs eight queries and
+  // assembles meaning client-side â€” and the only deterministic guidance in the
   // product, Pulse, is STUDIO_ADMIN-only. This is the creator's equivalent, and
   // it is deterministic: every action traces to a row, nothing is generated.
   const contextEarly = await request('/context', { headers: { authorization: `Bearer ${artistToken}` } });
@@ -584,7 +584,7 @@ test('auth, booking payment, and rights operate through real database transactio
   assert.equal(contextMoney.body.next.kind, 'BALANCE_DUE', 'with no imminent session, the balance leads');
 
   // Context is always about the caller. It takes no parameters, so it cannot be
-  // pointed at anyone else's situation — a second artist sees their own.
+  // pointed at anyone else's situation â€” a second artist sees their own.
   const otherContext = await request('/context', { headers: { authorization: `Bearer ${entered.body.token}` } });
   assert.equal(otherContext.response.status, 200);
   assert.notEqual(otherContext.body.who.id, contextUrgent.body.who.id, 'context must be scoped to the caller');
@@ -651,7 +651,7 @@ test('auth, booking payment, and rights operate through real database transactio
   assert.equal(replay.response.status, 410, 'an invitation is single use');
 
   // Two people opening the same link at once. The sequential replay above is
-  // caught by the status read, so it proves nothing about the atomic claim —
+  // caught by the status read, so it proves nothing about the atomic claim â€”
   // only simultaneous accepts exercise the filter on the update itself, which is
   // what stops both from succeeding.
   const raceInvite = await request('/invitations', {
@@ -693,8 +693,8 @@ test('auth, booking payment, and rights operate through real database transactio
 
   // The passport is the accumulated proof of work performed through OIANO, so a
   // session that has not happened must never appear on it. The public passport
-  // counted CONFIRMED and IN_PROGRESS bookings as delivered sessions — publishing
-  // a booking scheduled for next month, with its hours — and profile_strength
+  // counted CONFIRMED and IN_PROGRESS bookings as delivered sessions â€” publishing
+  // a booking scheduled for next month, with its hours â€” and profile_strength
   // counted every booking including cancellations. At this point in the run the
   // artist has completed sessions and also holds a future CONFIRMED booking, so
   // the two are genuinely distinguishable.
@@ -702,7 +702,7 @@ test('auth, booking payment, and rights operate through real database transactio
   assert.ok(completedCount > 0, 'the artist must have completed work by now');
 
   // Create the unperformed work explicitly rather than relying on whatever the
-  // surrounding run happens to have left behind — a session scheduled for next
+  // surrounding run happens to have left behind â€” a session scheduled for next
   // month, and a cancellation, neither of which is proof of anything.
   const futureStart = new Date(Date.now() + 45 * 24 * 60 * 60 * 1000);
   futureStart.setMinutes(0, 0, 0);
@@ -745,7 +745,7 @@ test('auth, booking payment, and rights operate through real database transactio
 
   // A studio must be able to join without anyone touching the database. Until
   // this existed, prisma.studio.create lived only in seed scripts, so every
-  // studio required an operator — the single largest reason OIANO could not run
+  // studio required an operator â€” the single largest reason OIANO could not run
   // on its own.
   const studioSignup = await request('/auth/signup', {
     method: 'POST',
@@ -777,7 +777,7 @@ test('auth, booking payment, and rights operate through real database transactio
   assert.equal(ownerUser.active_studio_id, registeredStudio.id, 'the new studio must already be the active one');
 
   // A studio joining is a fact worth recording, and until the event subject was
-  // widened beyond Artist there was nowhere to record it — the subject was an
+  // widened beyond Artist there was nowhere to record it â€” the subject was an
   // Artist foreign key, so a studio event could not exist at all.
   const studioEvent = await prisma.activityEvent.findFirst({
     where: { type: 'studio.registered', subject_type: 'STUDIO', subject_id: registeredStudio.id },
@@ -825,7 +825,7 @@ test('auth, booking payment, and rights operate through real database transactio
 
   // A registering studio is on OIANO's terms from its first booking. Before this,
   // platform_fee_bps defaulted to 0 and was written by no route, so the fee was
-  // always zero and PLATFORM_REVENUE was never credited — the revenue model existed
+  // always zero and PLATFORM_REVENUE was never credited â€” the revenue model existed
   // in the ledger and was inert.
   assert.ok(registeredStudio.platform_fee_bps > 0, 'a self-registered studio must carry a platform fee');
 
@@ -874,10 +874,10 @@ test('auth, booking payment, and rights operate through real database transactio
 
   // Payouts: money leaving OIANO. STUDIO_PAYABLE accrued from the first booking
   // and had no way out. The transfer itself needs Stripe, but everything that can
-  // lose money — the balance, the reservation, the double-payout guard and the
-  // failure reversal — is ledger arithmetic and is proven here.
+  // lose money â€” the balance, the reservation, the double-payout guard and the
+  // failure reversal â€” is ledger arithmetic and is proven here.
   const { outstandingPayableUsd, reserveStudioPayout, releaseFailedPayout } =
-    await import('../lib/studioPayout');
+    await Promise.resolve(require('../lib/studioPayout') as typeof import('../lib/studioPayout'));
 
   const payableBefore = await outstandingPayableUsd(registeredStudio.id);
   assert.ok(payableBefore > 0, 'a paid booking must leave the studio a payable balance');
@@ -931,7 +931,7 @@ test('auth, booking payment, and rights operate through real database transactio
   await releaseFailedPayout(reserved.payout.id, 'card_declined');
   assert.equal(await outstandingPayableUsd(registeredStudio.id), payableBefore, 'releasing twice must not inflate the payable');
 
-  // Payouts are scoped to the caller's own studio — an artist has no balance at all.
+  // Payouts are scoped to the caller's own studio â€” an artist has no balance at all.
   const artistPayoutAttempt = await request('/payouts/balance', { headers: { authorization: `Bearer ${artistToken}` } });
   assert.equal(artistPayoutAttempt.response.status, 403, 'only a studio operator may read a payout balance');
 

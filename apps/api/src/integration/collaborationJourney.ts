@@ -1,4 +1,4 @@
-import assert from 'node:assert/strict';
+﻿import assert from 'node:assert/strict';
 import type { TestContext } from 'node:test';
 import type { AddressInfo } from 'node:net';
 import { randomUUID } from 'node:crypto';
@@ -13,7 +13,7 @@ export async function collaborationJourney(t: TestContext) {
   const database = new URL(process.env.DATABASE_URL!);
   assert.ok(['127.0.0.1', 'localhost', '[::1]'].includes(database.hostname), 'journeys require local PostgreSQL');
   assert.match(database.pathname, /[_-]test$/i);
-  const [{ app }, { prisma }] = await Promise.all([import('../app'), import('../lib/prisma')]);
+  const [{ app }, { prisma }] = await Promise.all([Promise.resolve(require('../app') as typeof import('../app')), Promise.resolve(require('../lib/prisma') as typeof import('../lib/prisma'))]);
   const server = app.listen(0, '127.0.0.1');
   await new Promise<void>(resolve => server.once('listening', resolve));
   t.after(async () => {

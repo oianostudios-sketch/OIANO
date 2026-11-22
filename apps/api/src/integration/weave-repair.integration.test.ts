@@ -1,17 +1,17 @@
-import assert from 'node:assert/strict';
+﻿import assert from 'node:assert/strict';
 import test from 'node:test';
 
 // Booking completion only logs a Weave sync that fails, so a booking whose sync failed
 // stayed out of its artist and studio's connection until a later booking between them
 // re-synced it. Here completion runs for real while the database rejects these bookings'
-// evidence, then the repair has to put every one of them back, exactly, and only once —
+// evidence, then the repair has to put every one of them back, exactly, and only once â€”
 // without reaching back past its window, and without one failing booking blocking the rest.
 test('completed bookings whose Weave sync failed are repaired, exactly and once', async (t) => {
   const database = new URL(process.env.DATABASE_URL!);
   assert.match(`${database.pathname}/${database.searchParams.get('schema') ?? ''}`, /(^|[/_-])test([/_-]|$)/i);
 
   const [{ prisma }, { recordBookingCompleted }, { repairMissedWeaveSyncs }] = await Promise.all([
-    import('../lib/prisma'), import('../lib/bookingCompletion'), import('../lib/weave/repair'),
+    Promise.resolve(require('../lib/prisma') as typeof import('../lib/prisma')), Promise.resolve(require('../lib/bookingCompletion') as typeof import('../lib/bookingCompletion')), Promise.resolve(require('../lib/weave/repair') as typeof import('../lib/weave/repair')),
   ]);
 
   const runId = `${Date.now()}-${Math.random().toString(16).slice(2)}`;

@@ -1,4 +1,4 @@
-import assert from 'node:assert/strict';
+﻿import assert from 'node:assert/strict';
 import net from 'node:net';
 import test from 'node:test';
 import type { AddressInfo } from 'node:net';
@@ -40,7 +40,7 @@ test('bookings synced at once are counted when opening a connection is slow', as
   process.env.DATABASE_URL = throughProxy.toString();
 
   const [{ prisma }, { syncConnectionFromBooking }] = await Promise.all([
-    import('../lib/prisma'), import('../lib/weave/sync'),
+    Promise.resolve(require('../lib/prisma') as typeof import('../lib/prisma')), Promise.resolve(require('../lib/weave/sync') as typeof import('../lib/weave/sync')),
   ]);
   t.after(async () => {
     await prisma.$disconnect();

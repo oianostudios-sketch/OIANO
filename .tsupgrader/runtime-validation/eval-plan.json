@@ -1,0 +1,37 @@
+﻿{
+  "generatedAt": "2026-11-22T08:30:00Z",
+  "generatedOnPlatform": "win32",
+  "projectType": "webapp",
+  "setup": [],
+  "assertions": [
+    {
+      "name": "watcher-syntax-check",
+      "kind": "process",
+      "command": "node",
+      "args": ["--check", "watcher.js"],
+      "cwd": "apps/watcher",
+      "verificationMethod": "exit-code",
+      "expected": "0",
+      "timeoutSeconds": 20
+    },
+    {
+      "name": "tests-pass",
+      "kind": "process",
+      "command": "npm",
+      "args": ["test"],
+      "verificationMethod": "test-results",
+      "expected": "0",
+      "timeoutSeconds": 130
+    },
+    {
+      "name": "web-dev-server-home",
+      "kind": "http-probe",
+      "startCommand": "npm",
+      "startArgs": ["run", "dev", "--workspace=apps/web"],
+      "url": "http://localhost:5173/",
+      "verificationMethod": "http-status",
+      "expected": "200",
+      "timeoutSeconds": 45
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import assert from 'node:assert/strict';
+﻿import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { AddressInfo } from 'node:net';
 import jwt from 'jsonwebtoken';
@@ -52,8 +52,8 @@ test('a studio records a cash payment once, through the ledger', async (t) => {
   assert.match(`${database.pathname}/${database.searchParams.get('schema') ?? ''}`, /(^|[/_-])test([/_-]|$)/i);
 
   const [{ app }, { prisma }, payouts, { reconcileFinancialLedger }, { postFinancialTransaction }] = await Promise.all([
-    import('../app'), import('../lib/prisma'), import('../lib/studioPayout'), import('../lib/financialReconciliation'),
-    import('../lib/financialLedger'),
+    Promise.resolve(require('../app') as typeof import('../app')), Promise.resolve(require('../lib/prisma') as typeof import('../lib/prisma')), Promise.resolve(require('../lib/studioPayout') as typeof import('../lib/studioPayout')), Promise.resolve(require('../lib/financialReconciliation') as typeof import('../lib/financialReconciliation')),
+    Promise.resolve(require('../lib/financialLedger') as typeof import('../lib/financialLedger')),
   ]);
   const barrierUrl = new URL(process.env.DATABASE_URL!);
   barrierUrl.searchParams.set('connection_limit', '3');

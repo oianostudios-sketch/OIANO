@@ -1,10 +1,10 @@
-import assert from 'node:assert/strict';
+﻿import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { AddressInfo } from 'node:net';
 import jwt from 'jsonwebtoken';
 
 // A weekly series stays at the same studio-local time across a clock change. Each
-// occurrence used to be the first one's instant plus 7 × 24 hours, so a weekly 18:00
+// occurrence used to be the first one's instant plus 7 Ã— 24 hours, so a weekly 18:00
 // session in London became 19:00 after the clocks went back. Every instant below is
 // worked by hand: London leaves BST at 01:00Z on 27 October 2030; New York enters EDT
 // at 02:00 local on 10 March 2030.
@@ -12,7 +12,7 @@ test('a weekly booking keeps its studio-local time across daylight-saving change
   const database = new URL(process.env.DATABASE_URL!);
   assert.match(`${database.pathname}/${database.searchParams.get('schema') ?? ''}`, /(^|[/_-])test([/_-]|$)/i);
 
-  const [{ app }, { prisma }] = await Promise.all([import('../app'), import('../lib/prisma')]);
+  const [{ app }, { prisma }] = await Promise.all([Promise.resolve(require('../app') as typeof import('../app')), Promise.resolve(require('../lib/prisma') as typeof import('../lib/prisma'))]);
   const server = app.listen(0, '127.0.0.1');
   await new Promise<void>((resolve) => server.once('listening', resolve));
   t.after(async () => {
