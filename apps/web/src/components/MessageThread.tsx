@@ -40,20 +40,20 @@ const THEME = {
     bubbleMine: 'bg-dome/10 border border-dome/20 text-white rounded-tr-sm',
     bubbleTheirs: 'bg-studio-muted border border-studio-border text-zinc-300 rounded-tl-sm',
     inputRow: 'border-t border-studio-border px-4 py-3 flex gap-2',
-    input: 'flex-1 bg-studio-muted border border-studio-border text-white placeholder-zinc-600 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-dome transition-colors',
+    input: 'flex-1 bg-studio-muted border border-studio-border text-white placeholder-zinc-600 rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:border-dome transition-colors',
     sendBtn: 'bg-dome text-black font-semibold text-xs px-4 py-2 rounded-lg hover:bg-dome-light transition-colors disabled:opacity-40',
   },
   project: {
     container: 'overflow-hidden rounded-2xl border border-white/[.07] bg-black/20',
-    header: 'flex items-center gap-3 border-b border-white/[.06] px-5 py-4',
+    header: 'flex items-center gap-3 border-b border-white/6 px-5 py-4',
     dot: 'h-2 w-2 rounded-full bg-emerald-400',
     title: 'text-sm font-semibold',
     count: 'ml-auto text-[9px] font-mono text-zinc-700',
     list: 'max-h-80 space-y-3 overflow-y-auto p-5',
     bubbleMine: 'rounded-tr-sm border border-dome/20 bg-dome/10 text-zinc-100',
     bubbleTheirs: 'rounded-tl-sm border border-white/[.07] bg-white/[.035] text-zinc-300',
-    inputRow: 'flex gap-2 border-t border-white/[.06] p-3',
-    input: 'min-h-10 flex-1 resize-none rounded-xl border border-white/[.08] bg-black/30 px-3 py-2.5 text-sm text-white outline-none placeholder:text-zinc-700 focus:border-dome/30',
+    inputRow: 'flex gap-2 border-t border-white/6 p-3',
+    input: 'min-h-10 flex-1 resize-none rounded-xl border border-white/8 bg-black/30 px-3 py-2.5 text-sm text-white outline-hidden placeholder:text-zinc-700 focus:border-dome/30',
     sendBtn: 'grid h-10 w-10 place-items-center rounded-xl bg-dome text-black disabled:opacity-30',
   },
 } as const;
@@ -126,7 +126,7 @@ export default function MessageThread({ variant, endpoint, queryKey, sseMatch, t
       <div className={t.list}>
         {isPending && <p className="py-4 text-center text-xs text-zinc-600">Loading conversation…</p>}
         {isError && (
-          <div role="alert" className={`rounded-xl border border-amber-400/20 bg-amber-400/[.03] text-center ${data ? 'px-3 py-2' : 'p-5'}`}>
+          <div role="alert" className={`rounded-xl border border-amber-400/20 bg-amber-400/3 text-center ${data ? 'px-3 py-2' : 'p-5'}`}>
             <p className="text-xs text-amber-100">{data ? "We couldn't refresh this conversation." : "We couldn't load this conversation."}</p>
             {!data && <p className="mt-1 text-[11px] text-zinc-500">Your messages are safe. This is a problem reaching OIANO.</p>}
             <button

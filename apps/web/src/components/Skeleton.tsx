@@ -1,7 +1,7 @@
 export function Skeleton({ className = '', style }: { className?: string; style?: React.CSSProperties }) {
   return (
     <div
-      className={`rounded bg-studio-muted ${className}`}
+      className={`rounded-sm bg-studio-muted ${className}`}
       style={{ animation: 'skpulse 1.4s ease-in-out infinite', ...style }}
     />
   );

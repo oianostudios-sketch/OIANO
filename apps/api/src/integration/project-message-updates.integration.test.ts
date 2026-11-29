@@ -14,7 +14,7 @@ test('a project message reaches every member of its conversation live, once, and
   assert.match(`${database.pathname}/${database.searchParams.get('schema') ?? ''}`, /(^|[/_-])test([/_-]|$)/i);
 
   const [{ app }, { prisma }, { broadcastToUser }] = await Promise.all([
-    import('../app'), import('../lib/prisma'), import('../routes/notifications.routes'),
+    Promise.resolve(require('../app') as typeof import('../app')), Promise.resolve(require('../lib/prisma') as typeof import('../lib/prisma')), Promise.resolve(require('../routes/notifications.routes') as typeof import('../routes/notifications.routes')),
   ]);
   const server = app.listen(0, '127.0.0.1');
   await new Promise<void>((resolve) => server.once('listening', resolve));

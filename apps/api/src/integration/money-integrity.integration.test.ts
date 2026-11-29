@@ -52,8 +52,8 @@ test('wallet credit, reschedules and payouts keep money and the ledger in step',
   assert.match(`${database.pathname}/${database.searchParams.get('schema') ?? ''}`, /(^|[/_-])test([/_-]|$)/i);
 
   const [{ app }, { prisma }, payouts, { postFinancialTransaction, recordWalletTopUp }, { applyWalletDelta }] = await Promise.all([
-    import('../app'), import('../lib/prisma'), import('../lib/studioPayout'), import('../lib/financialLedger'),
-    import('../lib/walletLedger'),
+    Promise.resolve(require('../app') as typeof import('../app')), Promise.resolve(require('../lib/prisma') as typeof import('../lib/prisma')), Promise.resolve(require('../lib/studioPayout') as typeof import('../lib/studioPayout')), Promise.resolve(require('../lib/financialLedger') as typeof import('../lib/financialLedger')),
+    Promise.resolve(require('../lib/walletLedger') as typeof import('../lib/walletLedger')),
   ]);
   // The barrier holds its lock on a client of its own, so it never waits on the pool
   // the code under test is using.

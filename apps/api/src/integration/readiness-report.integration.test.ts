@@ -13,7 +13,7 @@ test('the readiness report counts exactly, reveals no one, and cannot write', as
   assert.match(`${database.pathname}/${database.searchParams.get('schema') ?? ''}`, /(^|[/_-])test([/_-]|$)/i);
 
   const [{ prisma }, report, { syncConnectionFromBooking }, { REPAIR_WINDOW_MS }] = await Promise.all([
-    import('../lib/prisma'), import('../lib/readinessReport'), import('../lib/weave/sync'), import('../lib/weave/repair'),
+    Promise.resolve(require('../lib/prisma') as typeof import('../lib/prisma')), Promise.resolve(require('../lib/readinessReport') as typeof import('../lib/readinessReport')), Promise.resolve(require('../lib/weave/sync') as typeof import('../lib/weave/sync')), Promise.resolve(require('../lib/weave/repair') as typeof import('../lib/weave/repair')),
   ]);
   t.after(() => prisma.$disconnect());
 

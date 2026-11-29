@@ -60,7 +60,7 @@ export async function assignBookingEngineer(req: Request, res: Response, next: N
     const studio = await resolveStaffStudio((req as any).userId);
     // Placing staff on a booking is managing it (C34): the membership decides, not the role.
     await requireStudioCapability((req as any).userId, studio.id, 'MANAGE_BOOKINGS', 'Booking management permission required');
-    const booking = await prisma.booking.findFirst({ where: { id: req.params.id, studio_id: studio.id } });
+    const booking = await prisma.booking.findFirst({ where: { id: String(req.params.id), studio_id: studio.id } });
     if (!booking) throw new AppError('Booking not found', 404);
     if (['COMPLETED', 'CANCELLED', 'NO_SHOW'].includes(booking.status)) throw new AppError('Engineer assignment is closed for this booking', 409);
     if (engineer_id) {
@@ -199,7 +199,7 @@ export async function getBookingById(req: Request, res: Response, next: NextFunc
     const userRole = (req as any).userRole as string;
 
     const booking = await prisma.booking.findUnique({
-      where: { id: req.params.id },
+      where: { id: String(req.params.id) },
       include: {
         // Only what a booking view needs. `user: true` returned the whole User row,
         // password hash and encrypted MFA secret included.
@@ -260,7 +260,7 @@ export async function getBookingNextAction(req: Request, res: Response, next: Ne
     const userRole = (req as any).userRole as string;
 
     const booking = await prisma.booking.findUnique({
-      where: { id: req.params.id },
+      where: { id: String(req.params.id) },
       select: {
         id: true, studio_id: true, status: true, starts_at: true, ends_at: true,
         artist: { select: { user_id: true } },
@@ -329,7 +329,7 @@ export async function getBookingSessionSummary(req: Request, res: Response, next
     const userRole = (req as any).userRole as string;
 
     const booking = await prisma.booking.findUnique({
-      where: { id: req.params.id },
+      where: { id: String(req.params.id) },
       select: {
         id: true, studio_id: true, status: true, starts_at: true, ends_at: true,
         artist: { select: { user_id: true } },
@@ -575,7 +575,7 @@ export async function updateBookingStatus(req: Request, res: Response, next: Nex
 
     // Scope to studio slug — prevents cross-studio mutations
     const existing = await prisma.booking.findFirst({
-      where: { id: req.params.id, studio_id: studio.id },
+      where: { id: String(req.params.id), studio_id: studio.id },
       include: {
         artist: {
           include: { user: { select: { email: true } } },
@@ -701,7 +701,7 @@ export async function deliverSessionFiles(req: Request, res: Response, next: Nex
     const data = DeliverSchema.parse(req.body);
     const studio = await resolveStaffStudio((req as any).userId);
     const booking = await prisma.booking.findFirst({
-      where:   { id: req.params.id, studio_id: studio.id },
+      where:   { id: String(req.params.id), studio_id: studio.id },
       include: { artist: { include: { user: true } }, service: true },
     });
     if (!booking) throw new AppError('Booking not found', 404);
@@ -747,7 +747,7 @@ export async function deliverSessionFiles(req: Request, res: Response, next: Nex
     }
 
     // Email delivery notification
-    const { sendDeliveryEmail } = await import('../services/email.service');
+    const { sendDeliveryEmail } = await Promise.resolve(require('../services/email.service') as typeof import('../services/email.service'));
     const artistEmail = booking.artist?.user?.email;
     const artistName  = booking.artist?.name ?? 'Artist';
     if (artistEmail) {
@@ -776,7 +776,7 @@ export async function reviewDeliverable(req: Request, res: Response, next: NextF
     const artist = await prisma.artist.findUnique({ where: { user_id: (req as any).userId } });
     if (!artist) throw new AppError('Artist profile not found', 404);
     const deliverable = await prisma.deliverable.findFirst({
-      where: { id: req.params.deliverableId, booking: { id: req.params.id, artist_id: artist.id } },
+      where: { id: String(req.params.deliverableId), booking: { id: String(req.params.id), artist_id: artist.id } },
       include: { booking: { include: { studio: { include: { staff: true } } } } },
     });
     if (!deliverable) throw new AppError('Deliverable not found', 404);
@@ -800,11 +800,11 @@ export async function reviewDeliverable(req: Request, res: Response, next: NextF
           body: data.decision === 'APPROVED'
             ? `Version ${versionNumber} of ${deliverable.title} was approved.`
             : `Revision requested for version ${versionNumber} of ${deliverable.title}.`,
-          payload: { booking_id: req.params.id, deliverable_id: deliverable.id },
+          payload: { booking_id: String(req.params.id), deliverable_id: deliverable.id },
         })),
       });
       staffUserIds.forEach(userId => broadcastToUser(userId, {
-        type: 'deliverable_reviewed', bookingId: req.params.id, deliverableId: deliverable.id, decision: data.decision,
+        type: 'deliverable_reviewed', bookingId: String(req.params.id), deliverableId: deliverable.id, decision: data.decision,
       }));
     }
     res.json(updated);

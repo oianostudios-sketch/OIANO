@@ -461,7 +461,7 @@ export default function BookingPage() {
               <p className="text-zinc-500 text-sm mb-6">Your studio determines the available engineers, services, rooms, pricing and schedule.</p>
               <div className="space-y-3">
                 {studioOptions.map((option: any) => (
-                  <button key={option.id} type="button" aria-pressed={effectiveStudioId === option.id} onClick={() => { setSelectedStudioId(option.id); setSelected((current) => ({ ...current, service_id: '', room_id: '', engineer_id: '', date: '', start_time: '', end_time: '' })); }} className={`group w-full overflow-hidden text-left rounded-xl border transition-all ${effectiveStudioId === option.id ? 'border-dome bg-dome/8 ring-1 ring-dome/20' : 'border-studio-border bg-studio-muted hover:border-zinc-600'}`}>
+                  <button key={option.id} type="button" aria-pressed={effectiveStudioId === option.id} onClick={() => { setSelectedStudioId(option.id); setSelected((current) => ({ ...current, service_id: '', room_id: '', engineer_id: '', date: '', start_time: '', end_time: '' })); }} className={`group w-full overflow-hidden text-left rounded-xl border transition-all ${effectiveStudioId === option.id ? 'border-dome ring-1 ring-dome/20' : 'border-studio-border bg-studio-muted hover:border-zinc-600'}`}>
                     <img src={option.image_url} alt={`${option.name} interior`} className="h-36 w-full object-cover transition-transform duration-700 group-hover:scale-[1.025]" />
                     <div className="px-5 py-5">
                     <div className="flex justify-between gap-4"><div><p className="text-base font-semibold text-white">{option.name}</p>{option.address && <p className="text-zinc-500 text-xs mt-1">{option.address}</p>}</div>{effectiveStudioId === option.id && <span className="text-dome text-xs">✓ Selected</span>}</div>
@@ -491,7 +491,7 @@ export default function BookingPage() {
                   onClick={() => setSelected((p) => ({ ...p, engineer_id: '' }))}
                   className={`w-full text-left px-5 py-4 rounded-xl border transition-all ${
                     selected.engineer_id === ''
-                      ? 'border-dome bg-dome/8 ring-1 ring-dome/20'
+                      ? 'border-dome ring-1 ring-dome/20'
                       : 'border-studio-border bg-studio-muted hover:border-zinc-600'
                   }`}
                 >
@@ -509,7 +509,7 @@ export default function BookingPage() {
                       }))}
                       className={`w-full text-left px-5 py-4 rounded-xl border transition-all ${
                         selected.engineer_id === e.id
-                          ? 'border-dome bg-dome/8 ring-1 ring-dome/20'
+                          ? 'border-dome ring-1 ring-dome/20'
                           : 'border-studio-border bg-studio-muted hover:border-zinc-600'
                       }`}
                     >
@@ -533,7 +533,7 @@ export default function BookingPage() {
                           )}
                           </div>
                         </div>
-                        <div className="text-right flex-shrink-0">
+                        <div className="text-right shrink-0">
                           {/* No engineer rate: the studio's pay rate is not public,
                               and the artist pays the service's price. */}
                           {selected.engineer_id === e.id && (
@@ -560,7 +560,7 @@ export default function BookingPage() {
                     onClick={() => setSelected((p) => ({ ...p, service_id: s.id }))}
                     className={`text-left px-5 py-4 rounded-xl border transition-all ${
                       selected.service_id === s.id
-                        ? 'border-dome bg-dome/8 ring-1 ring-dome/20'
+                        ? 'border-dome ring-1 ring-dome/20'
                         : 'border-studio-border bg-studio-muted hover:border-zinc-600'
                     }`}
                   >
@@ -574,7 +574,7 @@ export default function BookingPage() {
                           )}
                         </div>
                       </div>
-                      <div className="text-right flex-shrink-0 ml-4">
+                      <div className="text-right shrink-0 ml-4">
                         <p className="text-dome text-sm font-semibold">${s.min_price_usd}</p>
                         <p className="text-zinc-600 text-xs">per {s.unit}</p>
                       </div>
@@ -599,14 +599,14 @@ export default function BookingPage() {
                     onClick={() => setSelected((p) => ({ ...p, room_id: r.id }))}
                     className={`group w-full overflow-hidden text-left rounded-xl border transition-all ${
                       selected.room_id === r.id
-                        ? 'border-dome bg-dome/8 ring-1 ring-dome/20'
+                        ? 'border-dome ring-1 ring-dome/20'
                         : 'border-studio-border bg-studio-muted hover:border-zinc-600'
                     }`}
                   >
                     <div className="relative h-32 overflow-hidden">
                       <img src={r.image_url || '/images/mock/oiano-live-room-v1.png'} alt={`${r.name} interior`} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.025]" />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
-                      <span className="absolute bottom-3 left-4 rounded-full border border-white/15 bg-black/45 px-2.5 py-1 text-[9px] font-mono uppercase tracking-wider text-zinc-300 backdrop-blur-sm">Live room</span>
+                      <div className="absolute inset-0 bg-linear-to-t/srgb from-black/85 via-black/10 to-transparent" />
+                      <span className="absolute bottom-3 left-4 rounded-full border border-white/15 bg-black/45 px-2.5 py-1 text-[9px] font-mono uppercase tracking-wider text-zinc-300 backdrop-blur-xs">Live room</span>
                     </div>
                     <div className="flex items-center justify-between px-4 py-4">
                       <div className="min-w-0">
@@ -615,7 +615,7 @@ export default function BookingPage() {
                         <p className="text-xs text-zinc-600 mt-1">Capacity: {r.capacity}</p>
                         <div className="mt-2 flex flex-wrap gap-1">{r.amenities?.slice(0, 3).map((amenity: string) => <span key={amenity} className="rounded-full border border-white/10 px-2 py-0.5 text-[9px] text-zinc-500">{amenity}</span>)}</div>
                       </div>
-                      <div className="text-right flex-shrink-0 ml-4">
+                      <div className="text-right shrink-0 ml-4">
                         <p className="text-dome text-sm font-semibold">${r.hourly_rate}</p>
                         <p className="text-zinc-600 text-xs">/ hr</p>
                       </div>
@@ -643,7 +643,7 @@ export default function BookingPage() {
                   onChange={(e) => setSelected((p) => ({
                     ...p, date: e.target.value, start_time: '', end_time: '',
                   }))}
-                  className="w-full bg-studio-muted border border-studio-border text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-dome transition-colors"
+                  className="w-full bg-studio-muted border border-studio-border text-white rounded-xl px-4 py-3 text-sm focus:outline-hidden focus:border-dome transition-colors"
                 />
               </div>
 
@@ -722,7 +722,7 @@ export default function BookingPage() {
                       { color: 'bg-red-900/10 border-red-900/30', label: 'Booked' },
                     ].map((l) => (
                       <div key={l.label} className="flex items-center gap-1.5">
-                        <div className={`w-2.5 h-2.5 rounded border ${l.color}`} />
+                        <div className={`w-2.5 h-2.5 rounded-sm border ${l.color}`} />
                         <span className="text-zinc-600 text-xs">{l.label}</span>
                       </div>
                     ))}
@@ -768,7 +768,7 @@ export default function BookingPage() {
                     type="time"
                     value={selected.start_time}
                     onChange={(e) => setSelected((p) => ({ ...p, start_time: e.target.value }))}
-                    className="w-full bg-studio-muted border border-studio-border text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-dome transition-colors"
+                    className="w-full bg-studio-muted border border-studio-border text-white rounded-xl px-4 py-3 text-sm focus:outline-hidden focus:border-dome transition-colors"
                   />
                 </div>
                 <div>
@@ -777,7 +777,7 @@ export default function BookingPage() {
                     type="time"
                     value={selected.end_time}
                     onChange={(e) => setSelected((p) => ({ ...p, end_time: e.target.value }))}
-                    className="w-full bg-studio-muted border border-studio-border text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-dome transition-colors"
+                    className="w-full bg-studio-muted border border-studio-border text-white rounded-xl px-4 py-3 text-sm focus:outline-hidden focus:border-dome transition-colors"
                   />
                 </div>
               </div>
@@ -802,7 +802,7 @@ export default function BookingPage() {
                 <select
                   value={selected.project_id}
                   onChange={(e) => setSelected((p) => ({ ...p, project_id: e.target.value }))}
-                  className="w-full bg-studio-muted border border-studio-border text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-dome transition-colors"
+                  className="w-full bg-studio-muted border border-studio-border text-white rounded-xl px-4 py-3 text-sm focus:outline-hidden focus:border-dome transition-colors"
                 >
                   <option value="">Standalone studio session</option>
                   {activeProjects.map((project: any) => (
@@ -824,7 +824,7 @@ export default function BookingPage() {
                   value={selected.intent}
                   onChange={(e) => setSelected((p) => ({ ...p, intent: e.target.value }))}
                   placeholder="e.g. Tracking vocals for EP, mix session for 'Late Nights'…"
-                  className="w-full bg-studio-muted border border-studio-border text-white placeholder-zinc-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-dome transition-colors"
+                  className="w-full bg-studio-muted border border-studio-border text-white placeholder-zinc-700 rounded-xl px-4 py-3 text-sm focus:outline-hidden focus:border-dome transition-colors"
                 />
               </div>
 

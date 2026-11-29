@@ -16,7 +16,7 @@ test('feedback stays with OIANO and facilities writes stay in the caller\'s stud
   const database = new URL(process.env.DATABASE_URL!);
   assert.match(`${database.pathname}/${database.searchParams.get('schema') ?? ''}`, /(^|[/_-])test([/_-]|$)/i);
 
-  const [{ app }, { prisma }] = await Promise.all([import('../app'), import('../lib/prisma')]);
+  const [{ app }, { prisma }] = await Promise.all([Promise.resolve(require('../app') as typeof import('../app')), Promise.resolve(require('../lib/prisma') as typeof import('../lib/prisma'))]);
   const server = app.listen(0, '127.0.0.1');
   await new Promise<void>((resolve) => server.once('listening', resolve));
   t.after(async () => {

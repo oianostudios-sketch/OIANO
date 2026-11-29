@@ -232,7 +232,7 @@ async function handleWalletTopUp(session: Stripe.Checkout.Session) {
   const artistEmail = wallet.artist?.user?.email;
   const newBalance  = Number(wallet.balance_usd);
   if (artistEmail) {
-    const { sendTopUpEmail } = await import('../services/email.service');
+    const { sendTopUpEmail } = await Promise.resolve(require('../services/email.service') as typeof import('../services/email.service'));
     sendTopUpEmail(artistEmail, amount, newBalance).catch((e) =>
       console.error('[email] top-up confirmation failed:', e?.message),
     );

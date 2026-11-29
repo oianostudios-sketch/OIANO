@@ -14,9 +14,9 @@ test('auth, booking payment, and rights operate through real database transactio
   );
 
   const [{ app }, { prisma }, { issuePasswordResetToken }] = await Promise.all([
-    import('../app'),
-    import('../lib/prisma'),
-    import('../lib/passwordResetToken'),
+    Promise.resolve(require('../app') as typeof import('../app')),
+    Promise.resolve(require('../lib/prisma') as typeof import('../lib/prisma')),
+    Promise.resolve(require('../lib/passwordResetToken') as typeof import('../lib/passwordResetToken')),
   ]);
 
   const server = app.listen(0, '127.0.0.1');
@@ -269,7 +269,7 @@ test('auth, booking payment, and rights operate through real database transactio
   // Calling the sync again for the same booking must not double-count —
   // idempotency is the whole point of deriving Connections from truth
   // rather than incrementally tracking them.
-  const { syncConnectionFromBooking } = await import('../lib/weave/sync');
+  const { syncConnectionFromBooking } = await Promise.resolve(require('../lib/weave/sync') as typeof import('../lib/weave/sync'));
   await syncConnectionFromBooking(bookingId);
   const resynced = await prisma.weaveConnection.findUnique({ where: { id: weaveConnection!.id }, include: { evidence: true } });
   assert.equal(resynced?.activity_count, 1, 're-syncing the same completed booking must not inflate activity_count');
@@ -390,7 +390,7 @@ test('auth, booking payment, and rights operate through real database transactio
   const producerDecision = await prisma.rightsDecision.findFirstOrThrow({
     where: { agreement_id: agreementId, status: 'PENDING' },
   });
-  const { respondToNamedRightsShare } = await import('../lib/rightsDecision');
+  const { respondToNamedRightsShare } = await Promise.resolve(require('../lib/rightsDecision') as typeof import('../lib/rightsDecision'));
   const settledAgreement = await respondToNamedRightsShare({
     agreementId, userId: producerDecision.holder_user_id, action: 'APPROVE',
   });
@@ -877,7 +877,7 @@ test('auth, booking payment, and rights operate through real database transactio
   // lose money — the balance, the reservation, the double-payout guard and the
   // failure reversal — is ledger arithmetic and is proven here.
   const { outstandingPayableUsd, reserveStudioPayout, releaseFailedPayout } =
-    await import('../lib/studioPayout');
+    await Promise.resolve(require('../lib/studioPayout') as typeof import('../lib/studioPayout'));
 
   const payableBefore = await outstandingPayableUsd(registeredStudio.id);
   assert.ok(payableBefore > 0, 'a paid booking must leave the studio a payable balance');

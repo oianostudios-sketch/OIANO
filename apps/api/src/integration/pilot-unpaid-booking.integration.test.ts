@@ -18,7 +18,7 @@ test('with the wallet frozen, a booking is settled at the studio', async (t) => 
   process.env.STRIPE_SECRET_KEY = 'integration-stripe-key';
 
   const [{ app }, { prisma }, { studioPayable }] = await Promise.all([
-    import('../app'), import('../lib/prisma'), import('../lib/studioPayout'),
+    Promise.resolve(require('../app') as typeof import('../app')), Promise.resolve(require('../lib/prisma') as typeof import('../lib/prisma')), Promise.resolve(require('../lib/studioPayout') as typeof import('../lib/studioPayout')),
   ]);
   const server = app.listen(0, '127.0.0.1');
   await new Promise<void>((resolve) => server.once('listening', resolve));

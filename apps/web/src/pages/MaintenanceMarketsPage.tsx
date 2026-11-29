@@ -42,7 +42,7 @@ export default function MaintenanceMarketsPage() {
         ) : (
           <>
             {data.single_studio_markets > 0 && (
-              <div className="mt-8 flex items-start gap-3 rounded-xl border border-amber-500/15 bg-amber-500/[.03] p-4">
+              <div className="mt-8 flex items-start gap-3 rounded-xl border border-amber-500/15 bg-amber-500/3 p-4">
                 <MapPin size={14} className="mt-0.5 shrink-0 text-amber-400" />
                 <p className="text-[11px] leading-5 text-zinc-500">
                   {data.single_studio_markets} of {data.markets.length} region{data.markets.length === 1 ? '' : 's'} currently {data.single_studio_markets === 1 ? 'has' : 'have'} exactly one studio. At that scale, "market" and "studio" are the same thing — real supply-vs-demand comparison within a region needs more than one studio in it.
@@ -52,7 +52,7 @@ export default function MaintenanceMarketsPage() {
 
             <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
               {data.markets.map((market) => (
-                <article key={market.region} className="rounded-2xl border border-white/[.065] bg-studio-surface p-5">
+                <article key={market.region} className="rounded-2xl border border-white/6.5 bg-studio-surface p-5">
                   <div className="flex items-center gap-2">
                     <Globe2 size={14} className="text-dome" />
                     <h2 className="text-sm font-semibold">{market.region}</h2>
@@ -75,12 +75,12 @@ export default function MaintenanceMarketsPage() {
                   </div>
 
                   <div className="mt-3">
-                    <span className={`rounded-full px-2.5 py-1 text-[9px] uppercase ${market.revenue_activated ? 'bg-emerald-500/10 text-emerald-400' : 'bg-white/[.05] text-zinc-600'}`}>
+                    <span className={`rounded-full px-2.5 py-1 text-[9px] uppercase ${market.revenue_activated ? 'bg-emerald-500/10 text-emerald-400' : 'bg-white/5 text-zinc-600'}`}>
                       {market.revenue_activated ? 'Platform fee active' : 'No platform fee configured'}
                     </span>
                   </div>
 
-                  <div className="mt-4 border-t border-white/[.05] pt-3">
+                  <div className="mt-4 border-t border-white/5 pt-3">
                     {market.studios.map((studio) => (
                       <p key={studio.id} className="text-[10px] text-zinc-600">{studio.name} <span className="text-zinc-800">· {studio.currency}</span></p>
                     ))}
@@ -89,13 +89,13 @@ export default function MaintenanceMarketsPage() {
               ))}
             </div>
 
-            <article className="mt-5 rounded-2xl border border-white/[.065] bg-studio-surface p-6">
+            <article className="mt-5 rounded-2xl border border-white/6.5 bg-studio-surface p-6">
               <h2 className="text-sm font-semibold">Where artists are, not just studios</h2>
               <p className="mt-2 max-w-xl text-xs leading-5 text-zinc-600">
                 Artists can privately share where they're creating from during onboarding. That data is honest about its own limits rather than pretending to be more than it is.
               </p>
               <div className="mt-5 flex flex-wrap items-center gap-4">
-                <span className={`rounded-full px-3 py-1.5 text-[9px] uppercase tracking-wider ${data.artist_geo.status === 'INSUFFICIENT_DATA' ? 'bg-white/[.05] text-zinc-500' : 'bg-amber-500/10 text-amber-400'}`}>
+                <span className={`rounded-full px-3 py-1.5 text-[9px] uppercase tracking-wider ${data.artist_geo.status === 'INSUFFICIENT_DATA' ? 'bg-white/5 text-zinc-500' : 'bg-amber-500/10 text-amber-400'}`}>
                   {data.artist_geo.status === 'INSUFFICIENT_DATA' ? 'Insufficient data' : 'Partial data'}
                 </span>
                 <span className="text-[11px] text-zinc-600">

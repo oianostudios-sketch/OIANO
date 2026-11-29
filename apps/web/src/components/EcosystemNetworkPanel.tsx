@@ -57,12 +57,12 @@ export default function EcosystemNetworkPanel() {
   const profile = accountProfileForRole(role);
 
   return (
-    <aside className="border-b border-white/[.065] bg-[#080a0b]/95 text-zinc-100 backdrop-blur-xl" aria-label="OIANO experience navigation">
+    <aside className="border-b border-white/6.5 bg-[#080a0b]/95 text-zinc-100 backdrop-blur-xl" aria-label="OIANO experience navigation">
       <div className="mx-auto flex max-w-[1380px] items-stretch gap-3 px-3 sm:px-5 md:px-8">
-        <Link to="/access" className="flex min-w-[170px] shrink-0 items-center gap-3 border-r border-white/[.055] py-3 pr-4 no-underline md:min-w-[230px]">
+        <Link to="/access" className="flex min-w-[170px] shrink-0 items-center gap-3 border-r border-white/5.5 py-3 pr-4 no-underline md:min-w-[230px]">
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border" style={{ borderColor: `${pole.accent}35`, background: `${pole.accent}0d`, color: pole.accent }}><Orbit size={16}/></span>
           <span className="min-w-0">
-            <span className="block truncate text-[8px] font-mono uppercase tracking-[.2em]" style={{ color: pole.accent }}>{profile.label}</span>
+            <span className="block truncate text-[8px] font-mono uppercase tracking-widest" style={{ color: pole.accent }}>{profile.label}</span>
             <span className="mt-1 block truncate text-[10px] text-zinc-600">{profile.eyebrow} · Active</span>
           </span>
         </Link>
@@ -83,7 +83,7 @@ export default function EcosystemNetworkPanel() {
           })}
         </nav>
 
-        <Link to="/access" className="hidden max-w-[190px] shrink-0 items-center border-l border-white/[.055] py-3 pl-4 text-right no-underline xl:flex">
+        <Link to="/access" className="hidden max-w-[190px] shrink-0 items-center border-l border-white/5.5 py-3 pl-4 text-right no-underline xl:flex">
           <span className="min-w-0"><span className="block truncate text-[9px] text-zinc-400">{user?.email}</span><span className="mt-1 block text-[8px] text-zinc-700">Identity & permissions</span></span>
         </Link>
       </div>

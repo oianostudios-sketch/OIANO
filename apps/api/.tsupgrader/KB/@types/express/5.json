@@ -1,0 +1,1 @@
+[[{"Pattern":"req\\.params\\.(\\w\u002B)","Replacement":"String(req.params.$1)"}]]

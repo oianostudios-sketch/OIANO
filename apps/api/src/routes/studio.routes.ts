@@ -226,14 +226,14 @@ studioRouter.post('/team/invitations/accept', authenticate, async (req, res, nex
 });
 
 studioRouter.delete('/team/invitations/:invitationId', authenticate, requireRole('STUDIO_ADMIN'), async (req,res,next)=>{
-  try{const userId=(req as any).userId as string;const{studio}=await requireStaffManager(userId);const invitation=await prisma.studioStaffInvitation.findFirst({where:{id:req.params.invitationId,studio_id:studio.id,status:'PENDING'}});if(!invitation)throw new AppError('Pending invitation not found',404);await prisma.$transaction([prisma.studioStaffInvitation.update({where:{id:invitation.id},data:{status:'REVOKED'}}),prisma.adminAuditLog.create({data:{actor_id:userId,action:'studio.staff.invitation.revoked',target_type:'StudioStaffInvitation',target_id:invitation.id,metadata:{studio_id:studio.id,email:invitation.email}}})]);res.status(204).send();}catch(error){next(error);}
+  try{const userId=(req as any).userId as string;const{studio}=await requireStaffManager(userId);const invitation=await prisma.studioStaffInvitation.findFirst({where:{id:String(req.params.invitationId),studio_id:studio.id,status:'PENDING'}});if(!invitation)throw new AppError('Pending invitation not found',404);await prisma.$transaction([prisma.studioStaffInvitation.update({where:{id:invitation.id},data:{status:'REVOKED'}}),prisma.adminAuditLog.create({data:{actor_id:userId,action:'studio.staff.invitation.revoked',target_type:'StudioStaffInvitation',target_id:invitation.id,metadata:{studio_id:studio.id,email:invitation.email}}})]);res.status(204).send();}catch(error){next(error);}
 });
 
 studioRouter.patch('/team/:membershipId', authenticate, requireRole('STUDIO_ADMIN'), async (req, res, next) => {
   try {
     const userId=(req as any).userId as string; const {studio}=await requireStaffManager(userId);
     const data=z.object({role:TeamRole,position:TeamPosition,capabilities:TeamCapabilities}).parse(req.body);
-    const member=await prisma.studioStaff.findFirst({where:{id:req.params.membershipId,studio_id:studio.id}}); if(!member)throw new AppError('Team member not found',404);
+    const member=await prisma.studioStaff.findFirst({where:{id:String(req.params.membershipId),studio_id:studio.id}}); if(!member)throw new AppError('Team member not found',404);
     if(member.user_id===userId&&!data.capabilities.includes('MANAGE_STAFF'))throw new AppError('You cannot remove your own staff-management authority',409);
     const updated=await prisma.studioStaff.update({where:{id:member.id},data});
     await prisma.adminAuditLog.create({data:{actor_id:userId,action:'studio.staff.access.updated',target_type:'StudioStaff',target_id:member.id,metadata:{studio_id:studio.id,role:data.role,position:data.position,capabilities:data.capabilities}}});
@@ -242,7 +242,7 @@ studioRouter.patch('/team/:membershipId', authenticate, requireRole('STUDIO_ADMI
 });
 
 studioRouter.delete('/team/:membershipId', authenticate, requireRole('STUDIO_ADMIN'), async (req,res,next)=>{
-  try{const userId=(req as any).userId as string;const{studio}=await requireStaffManager(userId);const member=await prisma.studioStaff.findFirst({where:{id:req.params.membershipId,studio_id:studio.id}});if(!member)throw new AppError('Team member not found',404);if(member.user_id===userId)throw new AppError('You cannot remove your active membership',409);const managers=await prisma.studioStaff.count({where:{studio_id:studio.id,OR:[{role:'STUDIO_ADMIN'},{capabilities:{has:'MANAGE_STAFF'}}]}});if(managers<=1&&(member.role==='STUDIO_ADMIN'||member.capabilities.includes('MANAGE_STAFF')))throw new AppError('A studio must retain at least one staff manager',409);await prisma.$transaction([prisma.studioStaff.delete({where:{id:member.id}}),prisma.user.updateMany({where:{id:member.user_id,active_studio_id:studio.id},data:{active_studio_id:null}}),prisma.adminAuditLog.create({data:{actor_id:userId,action:'studio.staff.access.revoked',target_type:'StudioStaff',target_id:member.id,metadata:{studio_id:studio.id,user_id:member.user_id}}})]);res.status(204).send();}catch(error){next(error);}
+  try{const userId=(req as any).userId as string;const{studio}=await requireStaffManager(userId);const member=await prisma.studioStaff.findFirst({where:{id:String(req.params.membershipId),studio_id:studio.id}});if(!member)throw new AppError('Team member not found',404);if(member.user_id===userId)throw new AppError('You cannot remove your active membership',409);const managers=await prisma.studioStaff.count({where:{studio_id:studio.id,OR:[{role:'STUDIO_ADMIN'},{capabilities:{has:'MANAGE_STAFF'}}]}});if(managers<=1&&(member.role==='STUDIO_ADMIN'||member.capabilities.includes('MANAGE_STAFF')))throw new AppError('A studio must retain at least one staff manager',409);await prisma.$transaction([prisma.studioStaff.delete({where:{id:member.id}}),prisma.user.updateMany({where:{id:member.user_id,active_studio_id:studio.id},data:{active_studio_id:null}}),prisma.adminAuditLog.create({data:{actor_id:userId,action:'studio.staff.access.revoked',target_type:'StudioStaff',target_id:member.id,metadata:{studio_id:studio.id,user_id:member.user_id}}})]);res.status(204).send();}catch(error){next(error);}
 });
 
 // GET /api/studio/navigation-intelligence — intelligence layer, V1 capability
@@ -282,7 +282,7 @@ studioRouter.get('/navigation-intelligence', authenticate, requireRole('STUDIO_A
 studioRouter.get('/passport/:slug', async (req, res, next) => {
   try {
     const studio = await prisma.studio.findUnique({
-      where: { slug: req.params.slug },
+      where: { slug: String(req.params.slug) },
       select: {
         ...publicStudioDetailSelect,
         circle_members: {
@@ -331,7 +331,7 @@ studioRouter.get('/passport/:slug', async (req, res, next) => {
 studioRouter.get('/:id', async (req, res, next) => {
   try {
     const studio = await prisma.studio.findUnique({
-      where: { id: req.params.id },
+      where: { id: String(req.params.id) },
       select: publicStudioDetailSelect,
     });
     if (!studio) return res.status(404).json({ error: 'Studio not found' });

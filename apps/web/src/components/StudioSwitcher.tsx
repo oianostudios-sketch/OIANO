@@ -32,14 +32,14 @@ export default function StudioSwitcher({ onSwitched }: { onSwitched?: () => void
   }
 
   return (
-    <label className="relative flex items-center gap-2 rounded-lg border border-white/[.08] bg-white/[.025] px-3 py-2 text-[10px] text-zinc-300">
+    <label className="relative flex items-center gap-2 rounded-lg border border-white/8 bg-white/2.5 px-3 py-2 text-[10px] text-zinc-300">
       <Building2 size={13} className="text-dome" aria-hidden="true"/>
       <span className="sr-only">Active studio</span>
       <select
         value={active.studio.id}
         disabled={switchStudio.isPending}
         onChange={event => switchStudio.mutate(event.target.value)}
-        className="max-w-[180px] appearance-none bg-transparent pr-5 text-[10px] font-medium text-zinc-300 outline-none disabled:opacity-50"
+        className="max-w-[180px] appearance-none bg-transparent pr-5 text-[10px] font-medium text-zinc-300 outline-hidden disabled:opacity-50"
         aria-label="Switch active studio"
       >
         {data.memberships.map(item => <option key={item.studio.id} value={item.studio.id}>{item.studio.name} · {item.position.replaceAll('_', ' ')}</option>)}

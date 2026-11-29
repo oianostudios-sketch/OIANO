@@ -10,8 +10,8 @@ test('payouts, rights decisions and standing hold their invariants', async (t) =
   assert.match(`${database.pathname}/${database.searchParams.get('schema') ?? ''}`, /(^|[/_-])test([/_-]|$)/i);
 
   const [{ prisma }, payouts, { postFinancialTransaction }, { respondToNamedRightsShare }, { computeArtistTier }, { syncConnectionFromBooking }] = await Promise.all([
-    import('../lib/prisma'), import('../lib/studioPayout'), import('../lib/financialLedger'),
-    import('../lib/rightsDecision'), import('../lib/artistTier'), import('../lib/weave/sync'),
+    Promise.resolve(require('../lib/prisma') as typeof import('../lib/prisma')), Promise.resolve(require('../lib/studioPayout') as typeof import('../lib/studioPayout')), Promise.resolve(require('../lib/financialLedger') as typeof import('../lib/financialLedger')),
+    Promise.resolve(require('../lib/rightsDecision') as typeof import('../lib/rightsDecision')), Promise.resolve(require('../lib/artistTier') as typeof import('../lib/artistTier')), Promise.resolve(require('../lib/weave/sync') as typeof import('../lib/weave/sync')),
   ]);
   t.after(() => prisma.$disconnect());
 

@@ -46,7 +46,7 @@ function BookingFunnel({ funnel }: { funnel: { pending: number; confirmed: numbe
           const pct = total > 0 ? Math.round((r.count / total) * 100) : 0;
           return (
             <div key={r.label} className="flex items-center gap-3">
-              <span className="text-zinc-500 text-[10px] font-mono w-20 flex-shrink-0">{r.label}</span>
+              <span className="text-zinc-500 text-[10px] font-mono w-20 shrink-0">{r.label}</span>
               <div className="flex-1 h-1.5 bg-studio-muted rounded-full overflow-hidden">
                 <div
                   className="h-full rounded-full transition-all"
@@ -227,7 +227,7 @@ export default function AdminDashboardPage() {
     <div className="min-h-screen bg-studio-bg text-white">
 
       {/* ── Header ─────────────────────────────────────────────────────────────── */}
-      <header className="border-b border-studio-border px-6 py-3 flex items-center justify-between sticky top-0 bg-studio-bg/95 backdrop-blur-sm z-10">
+      <header className="border-b border-studio-border px-6 py-3 flex items-center justify-between sticky top-0 bg-studio-bg/95 backdrop-blur-xs z-10">
         <div className="flex items-center gap-4">
           <OianoBrand variant="compact" size={21} />
           <span className="text-[10px] font-mono text-zinc-600 tracking-widest uppercase">
@@ -277,25 +277,25 @@ export default function AdminDashboardPage() {
         <section className="flex flex-wrap items-end justify-between gap-5">
           <div>
             <p className="mb-3 flex items-center gap-2 text-[9px] font-mono uppercase tracking-[.28em] text-dome"><Command size={11}/> Studio business workspace</p>
-            <h1 className="font-display text-3xl text-white md:text-5xl">Control the business. Protect the work.</h1>
+            <h1 className="font-display text-3xl text-white md:text-5xl!">Control the business. Protect the work.</h1>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-zinc-500">Bookings, customers, team access, policies and commercial decisions in one accountable workspace.</p>
           </div>
-          <Link to="/pulse" className="flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/[.055] px-3 py-1.5 text-[9px] font-mono uppercase tracking-wider text-emerald-400 hover:bg-emerald-500/[.09]">
+          <Link to="/pulse" className="flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/5.5 px-3 py-1.5 text-[9px] font-mono uppercase tracking-wider text-emerald-400 hover:bg-emerald-500/9">
             <Activity size={10}/>Live floor status is in Pulse <ArrowRight size={10}/>
           </Link>
         </section>
 
         <section aria-label="Operator shortcuts" className="grid gap-2 sm:grid-cols-2 lg:grid-cols-6">
-          {canManageBookings && <button onClick={()=>{ setWiDate(todayStr(tz)); setWiTime(nowTimeStr(tz)); setShowWalkIn(true); }} className="group flex items-center gap-3 rounded-xl border border-dome/20 bg-dome/[.055] p-4 text-left hover:bg-dome/[.09]"><span className="grid h-9 w-9 place-items-center rounded-lg bg-dome/10 text-dome"><Plus size={16}/></span><span><b className="block text-xs">Add walk-in</b><small className="text-[9px] text-zinc-600">Fast booking</small></span><ArrowRight size={13} className="ml-auto text-zinc-700 group-hover:text-dome"/></button>}
-          <Link to="/calendar" className="flex items-center gap-3 rounded-xl border border-white/[.065] bg-studio-surface p-4 hover:border-white/[.12]"><Calendar size={16} className="text-blue-400"/><span><b className="block text-xs">Calendar</b><small className="text-[9px] text-zinc-600">Capacity & conflicts</small></span><ArrowRight size={13} className="ml-auto text-zinc-700"/></Link>
-          {canManageStaff && <Link to="/admin/team" className="flex items-center gap-3 rounded-xl border border-white/[.065] bg-studio-surface p-4 hover:border-white/[.12]"><Users size={16} className="text-violet-400"/><span><b className="block text-xs">Team access</b><small className="text-[9px] text-zinc-600">People & permissions</small></span><ArrowRight size={13} className="ml-auto text-zinc-700"/></Link>}
-          <Link to="/runsheet" className="flex items-center gap-3 rounded-xl border border-white/[.065] bg-studio-surface p-4 hover:border-white/[.12]"><ClipboardList size={16} className="text-emerald-400"/><span><b className="block text-xs">Session records</b><small className="text-[9px] text-zinc-600">Execution history</small></span><ArrowRight size={13} className="ml-auto text-zinc-700"/></Link>
-          <Link to="/admin/policies" className="flex items-center gap-3 rounded-xl border border-white/[.065] bg-studio-surface p-4 hover:border-white/[.12]"><ShieldCheck size={16} className="text-dome"/><span><b className="block text-xs">Standards</b><small className="text-[9px] text-zinc-600">Rules & exceptions</small></span><ArrowRight size={13} className="ml-auto text-zinc-700"/></Link>
-          <Link to="/admin/setup" className="flex items-center gap-3 rounded-xl border border-white/[.065] bg-studio-surface p-4 hover:border-white/[.12]"><DoorOpen size={16} className="text-dome"/><span><b className="block text-xs">Rooms & services</b><small className="text-[9px] text-zinc-600">What artists can book</small></span><ArrowRight size={13} className="ml-auto text-zinc-700"/></Link>
-          <button onClick={()=>setShowAnnounce(true)} className="flex items-center gap-3 rounded-xl border border-white/[.065] bg-studio-surface p-4 text-left hover:border-white/[.12]"><Megaphone size={16} className="text-amber-400"/><span><b className="block text-xs">Broadcast</b><small className="text-[9px] text-zinc-600">Message artists</small></span><ArrowRight size={13} className="ml-auto text-zinc-700"/></button>
+          {canManageBookings && <button onClick={()=>{ setWiDate(todayStr(tz)); setWiTime(nowTimeStr(tz)); setShowWalkIn(true); }} className="group flex items-center gap-3 rounded-xl border border-dome/20 bg-dome/5.5 p-4 text-left hover:bg-dome/9"><span className="grid h-9 w-9 place-items-center rounded-lg bg-dome/10 text-dome"><Plus size={16}/></span><span><b className="block text-xs">Add walk-in</b><small className="text-[9px] text-zinc-600">Fast booking</small></span><ArrowRight size={13} className="ml-auto text-zinc-700 group-hover:text-dome"/></button>}
+          <Link to="/calendar" className="flex items-center gap-3 rounded-xl border border-white/6.5 bg-studio-surface p-4 hover:border-white/12"><Calendar size={16} className="text-blue-400"/><span><b className="block text-xs">Calendar</b><small className="text-[9px] text-zinc-600">Capacity & conflicts</small></span><ArrowRight size={13} className="ml-auto text-zinc-700"/></Link>
+          {canManageStaff && <Link to="/admin/team" className="flex items-center gap-3 rounded-xl border border-white/6.5 bg-studio-surface p-4 hover:border-white/12"><Users size={16} className="text-violet-400"/><span><b className="block text-xs">Team access</b><small className="text-[9px] text-zinc-600">People & permissions</small></span><ArrowRight size={13} className="ml-auto text-zinc-700"/></Link>}
+          <Link to="/runsheet" className="flex items-center gap-3 rounded-xl border border-white/6.5 bg-studio-surface p-4 hover:border-white/12"><ClipboardList size={16} className="text-emerald-400"/><span><b className="block text-xs">Session records</b><small className="text-[9px] text-zinc-600">Execution history</small></span><ArrowRight size={13} className="ml-auto text-zinc-700"/></Link>
+          <Link to="/admin/policies" className="flex items-center gap-3 rounded-xl border border-white/6.5 bg-studio-surface p-4 hover:border-white/12"><ShieldCheck size={16} className="text-dome"/><span><b className="block text-xs">Standards</b><small className="text-[9px] text-zinc-600">Rules & exceptions</small></span><ArrowRight size={13} className="ml-auto text-zinc-700"/></Link>
+          <Link to="/admin/setup" className="flex items-center gap-3 rounded-xl border border-white/6.5 bg-studio-surface p-4 hover:border-white/12"><DoorOpen size={16} className="text-dome"/><span><b className="block text-xs">Rooms & services</b><small className="text-[9px] text-zinc-600">What artists can book</small></span><ArrowRight size={13} className="ml-auto text-zinc-700"/></Link>
+          <button onClick={()=>setShowAnnounce(true)} className="flex items-center gap-3 rounded-xl border border-white/6.5 bg-studio-surface p-4 text-left hover:border-white/12"><Megaphone size={16} className="text-amber-400"/><span><b className="block text-xs">Broadcast</b><small className="text-[9px] text-zinc-600">Message artists</small></span><ArrowRight size={13} className="ml-auto text-zinc-700"/></button>
         </section>
 
-        {pending.length>0&&<section className="rounded-2xl border border-amber-500/15 bg-[linear-gradient(120deg,rgba(245,158,11,.07),rgba(255,255,255,.015))] p-5"><div className="flex flex-wrap items-center gap-4"><div className="grid h-10 w-10 place-items-center rounded-xl bg-amber-500/10 text-amber-400"><Zap size={17}/></div><div><p className="text-[9px] font-mono uppercase tracking-[.2em] text-amber-400">Needs attention</p><h2 className="mt-1 text-sm font-semibold">{pending.length} booking request{pending.length===1?'':'s'}</h2></div><button onClick={()=>setBookingTab('Pending')} className="ml-auto rounded-lg border border-amber-500/20 bg-amber-500/[.07] px-4 py-2 text-[10px] text-amber-300">Open queue</button></div></section>}
+        {pending.length>0&&<section className="rounded-2xl border border-amber-500/15 bg-[linear-gradient(120deg,rgba(245,158,11,.07),rgba(255,255,255,.015))] p-5"><div className="flex flex-wrap items-center gap-4"><div className="grid h-10 w-10 place-items-center rounded-xl bg-amber-500/10 text-amber-400"><Zap size={17}/></div><div><p className="text-[9px] font-mono uppercase tracking-widest text-amber-400">Needs attention</p><h2 className="mt-1 text-sm font-semibold">{pending.length} booking request{pending.length===1?'':'s'}</h2></div><button onClick={()=>setBookingTab('Pending')} className="ml-auto rounded-lg border border-amber-500/20 bg-amber-500/[.07] px-4 py-2 text-[10px] text-amber-300">Open queue</button></div></section>}
 
         <NetworkExchangePanel />
 
@@ -303,7 +303,7 @@ export default function AdminDashboardPage() {
         <div className="grid grid-cols-2 gap-2">
           {loadingAnalytics
             ? Array.from({ length: 2 }).map((_, i) => (
-                <div key={i} className="rounded-xl border border-white/[.06] bg-studio-surface p-5">
+                <div key={i} className="rounded-xl border border-white/6 bg-studio-surface p-5">
                   <SkeletonKPI />
                 </div>
               ))
@@ -312,7 +312,7 @@ export default function AdminDashboardPage() {
                 return (
                 <div
                   key={kpi.label}
-                  className={`min-h-32 rounded-xl border border-white/[.06] bg-studio-surface p-5 flex flex-col justify-between transition hover:border-white/[.1] ${SURFACE_ANIMS[i] ?? 'animate-surface-4'}${isPendingCard ? ' kpi-pending-pulse' : ''}`}
+                  className={`min-h-32 rounded-xl border border-white/6 bg-studio-surface p-5 flex flex-col justify-between transition hover:border-white/10 ${SURFACE_ANIMS[i] ?? 'animate-surface-4'}${isPendingCard ? ' kpi-pending-pulse' : ''}`}
                 >
                   <div>
                     <p className="label-mono mb-3">{kpi.label}</p>
@@ -352,14 +352,14 @@ export default function AdminDashboardPage() {
                     value={announceTitle}
                     onChange={e => setAnnounceTitle(e.target.value)}
                     placeholder="Announcement title…"
-                    className="w-full bg-zinc-900 border border-studio-border rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-dome/40"
+                    className="w-full bg-zinc-900 border border-studio-border rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-600 focus:outline-hidden focus:border-dome/40"
                   />
                   <textarea
                     value={announceBody}
                     onChange={e => setAnnounceBody(e.target.value)}
                     placeholder="Message body (visible to all artists)…"
                     rows={3}
-                    className="w-full bg-zinc-900 border border-studio-border rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-dome/40 resize-none"
+                    className="w-full bg-zinc-900 border border-studio-border rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-600 focus:outline-hidden focus:border-dome/40 resize-none"
                   />
                   <button
                     onClick={() => broadcast.mutate()}
@@ -394,7 +394,7 @@ export default function AdminDashboardPage() {
                 value={artistSearch}
                 onChange={(e) => setArtistSearch(e.target.value)}
                 placeholder="Search by name, alias, or email…"
-                className="w-full mb-3 bg-studio-surface border border-studio-border rounded-lg px-3 py-2 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-dome/40"
+                className="w-full mb-3 bg-studio-surface border border-studio-border rounded-lg px-3 py-2 text-xs text-white placeholder-zinc-600 focus:outline-hidden focus:border-dome/40"
               />
               {loadingArtists ? (
                 <div className="space-y-2">{Array.from({ length: 3 }).map((_, i) => <SkeletonArtistCard key={i} />)}</div>
@@ -421,7 +421,7 @@ export default function AdminDashboardPage() {
                               </Link>
                               {hs && (
                                 <span
-                                  className="text-[9px] font-mono px-1.5 py-0.5 rounded flex-shrink-0"
+                                  className="text-[9px] font-mono px-1.5 py-0.5 rounded-sm shrink-0"
                                   style={{ background: hs.bg, color: hs.color, border: `0.5px solid ${hs.border}` }}
                                 >{hs.label}</span>
                               )}
@@ -569,7 +569,7 @@ export default function AdminDashboardPage() {
                 placeholder="Artist or client name"
                 value={wiName}
                 onChange={(e) => setWiName(e.target.value)}
-                className="w-full bg-studio-muted border border-studio-border text-white rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-dome transition-colors"
+                className="w-full bg-studio-muted border border-studio-border text-white rounded-lg px-4 py-2.5 text-sm focus:outline-hidden focus:border-dome transition-colors"
               />
             </div>
 
@@ -580,7 +580,7 @@ export default function AdminDashboardPage() {
                 placeholder="+1 555 000 0000"
                 value={wiPhone}
                 onChange={(e) => setWiPhone(e.target.value)}
-                className="w-full bg-studio-muted border border-studio-border text-white rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-dome transition-colors"
+                className="w-full bg-studio-muted border border-studio-border text-white rounded-lg px-4 py-2.5 text-sm focus:outline-hidden focus:border-dome transition-colors"
               />
             </div>
 
@@ -589,7 +589,7 @@ export default function AdminDashboardPage() {
               <select
                 value={wiRoomId}
                 onChange={(e) => setWiRoomId(e.target.value)}
-                className="w-full bg-studio-muted border border-studio-border text-white rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-dome transition-colors"
+                className="w-full bg-studio-muted border border-studio-border text-white rounded-lg px-4 py-2.5 text-sm focus:outline-hidden focus:border-dome transition-colors"
               >
                 <option value="">Select a room</option>
                 {rooms.map((r: any) => (
@@ -605,7 +605,7 @@ export default function AdminDashboardPage() {
                   type="date"
                   value={wiDate}
                   onChange={(e) => setWiDate(e.target.value)}
-                  className="w-full bg-studio-muted border border-studio-border text-white rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-dome transition-colors"
+                  className="w-full bg-studio-muted border border-studio-border text-white rounded-lg px-4 py-2.5 text-sm focus:outline-hidden focus:border-dome transition-colors"
                 />
               </div>
               <div>
@@ -614,7 +614,7 @@ export default function AdminDashboardPage() {
                   type="time"
                   value={wiTime}
                   onChange={(e) => setWiTime(e.target.value)}
-                  className="w-full bg-studio-muted border border-studio-border text-white rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-dome transition-colors"
+                  className="w-full bg-studio-muted border border-studio-border text-white rounded-lg px-4 py-2.5 text-sm focus:outline-hidden focus:border-dome transition-colors"
                 />
               </div>
             </div>
@@ -643,7 +643,7 @@ export default function AdminDashboardPage() {
                 placeholder="e.g. bring own headphones"
                 value={wiNotes}
                 onChange={(e) => setWiNotes(e.target.value)}
-                className="w-full bg-studio-muted border border-studio-border text-white rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-dome transition-colors"
+                className="w-full bg-studio-muted border border-studio-border text-white rounded-lg px-4 py-2.5 text-sm focus:outline-hidden focus:border-dome transition-colors"
               />
             </div>
 

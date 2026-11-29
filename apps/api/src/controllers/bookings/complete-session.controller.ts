@@ -70,7 +70,7 @@ export async function completeSession(req: Request, res: Response, next: NextFun
     const studio = await resolveStaffStudio(userId);
 
     const booking = await prisma.booking.findFirst({
-      where: { id: req.params.id, studio_id: studio.id },
+      where: { id: String(req.params.id), studio_id: studio.id },
       include: {
         artist: { include: { user: { select: { id: true, email: true } } } },
         service: { select: { name: true } },

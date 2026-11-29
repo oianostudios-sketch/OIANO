@@ -37,7 +37,7 @@ test('an artist brief is written once and never replaces what the artist wrote',
   }) as typeof fetch;
   t.after(() => { globalThis.fetch = realFetch; });
 
-  const [{ app }, { prisma }] = await Promise.all([import('../app'), import('../lib/prisma')]);
+  const [{ app }, { prisma }] = await Promise.all([Promise.resolve(require('../app') as typeof import('../app')), Promise.resolve(require('../lib/prisma') as typeof import('../lib/prisma'))]);
   // lib/env.ts will not start the app with AI on and no ANTHROPIC_API_KEY, so AI is switched
   // on only once the app has loaded, for a brief route gated on it.
   const aiWas = process.env.OIANO_AI_ENABLED;

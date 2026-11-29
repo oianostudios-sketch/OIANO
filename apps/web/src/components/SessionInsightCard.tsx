@@ -60,12 +60,12 @@ export default function SessionInsightCard({ bookingId }: { bookingId: string })
   if (!action && facts.length === 0 && insights.length === 0 && followUps.length === 0) return null;
 
   return (
-    <div className="rounded-xl border border-dome/20 bg-dome/[.04] px-6 py-5 animate-surface">
+    <div className="rounded-xl border border-dome/20 bg-dome/4 px-6 py-5 animate-surface">
       {facts.length > 0 && (
         <ul className="space-y-1.5">
           {facts.map((fact, i) => (
             <li key={i} className="text-sm text-zinc-300 flex items-start gap-2.5">
-              <span className="mt-[7px] w-1 h-1 rounded-full bg-dome flex-shrink-0" />
+              <span className="mt-[7px] w-1 h-1 rounded-full bg-dome shrink-0" />
               {fact}
             </li>
           ))}
@@ -75,14 +75,14 @@ export default function SessionInsightCard({ bookingId }: { bookingId: string })
         <ul className={`space-y-1.5 ${facts.length > 0 ? 'mt-3' : ''}`}>
           {insights.map((insight, i) => (
             <li key={i} className="text-sm text-zinc-500 italic flex items-start gap-2.5">
-              <span className="mt-[7px] w-1 h-1 rounded-full bg-zinc-600 flex-shrink-0" />
+              <span className="mt-[7px] w-1 h-1 rounded-full bg-zinc-600 shrink-0" />
               {insight}
             </li>
           ))}
         </ul>
       )}
       {action && (
-        <div className={facts.length > 0 || insights.length > 0 ? 'pt-4 mt-4 border-t border-white/[.06]' : ''}>
+        <div className={facts.length > 0 || insights.length > 0 ? 'pt-4 mt-4 border-t border-white/6' : ''}>
           <p className="text-sm text-dome font-medium">{action.label}</p>
           <p className="text-xs text-zinc-600 mt-1">{action.reason}</p>
         </div>
@@ -91,7 +91,7 @@ export default function SessionInsightCard({ bookingId }: { bookingId: string })
         <ul className={action || facts.length > 0 || insights.length > 0 ? 'mt-3 space-y-1' : ''}>
           {followUps.map((item, i) => (
             <li key={i} className="text-xs text-zinc-600 flex items-start gap-2">
-              <span className="mt-1 w-0.5 h-0.5 rounded-full bg-zinc-700 flex-shrink-0" />
+              <span className="mt-1 w-0.5 h-0.5 rounded-full bg-zinc-700 shrink-0" />
               {item}
             </li>
           ))}

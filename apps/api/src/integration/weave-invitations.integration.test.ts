@@ -11,7 +11,7 @@ test('invitations expire, and the Weave backfill is exact and idempotent', async
   assert.match(`${database.pathname}/${database.searchParams.get('schema') ?? ''}`, /(^|[/_-])test([/_-]|$)/i);
 
   const [{ app }, { prisma }, { syncConnectionFromBooking }, { backfillWeave }] = await Promise.all([
-    import('../app'), import('../lib/prisma'), import('../lib/weave/sync'), import('../lib/weave/backfill'),
+    Promise.resolve(require('../app') as typeof import('../app')), Promise.resolve(require('../lib/prisma') as typeof import('../lib/prisma')), Promise.resolve(require('../lib/weave/sync') as typeof import('../lib/weave/sync')), Promise.resolve(require('../lib/weave/backfill') as typeof import('../lib/weave/backfill')),
   ]);
   const server = app.listen(0, '127.0.0.1');
   await new Promise<void>((resolve) => server.once('listening', resolve));

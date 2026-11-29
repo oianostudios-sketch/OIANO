@@ -11,7 +11,7 @@ test('completed bookings whose Weave sync failed are repaired, exactly and once'
   assert.match(`${database.pathname}/${database.searchParams.get('schema') ?? ''}`, /(^|[/_-])test([/_-]|$)/i);
 
   const [{ prisma }, { recordBookingCompleted }, { repairMissedWeaveSyncs }] = await Promise.all([
-    import('../lib/prisma'), import('../lib/bookingCompletion'), import('../lib/weave/repair'),
+    Promise.resolve(require('../lib/prisma') as typeof import('../lib/prisma')), Promise.resolve(require('../lib/bookingCompletion') as typeof import('../lib/bookingCompletion')), Promise.resolve(require('../lib/weave/repair') as typeof import('../lib/weave/repair')),
   ]);
 
   const runId = `${Date.now()}-${Math.random().toString(16).slice(2)}`;

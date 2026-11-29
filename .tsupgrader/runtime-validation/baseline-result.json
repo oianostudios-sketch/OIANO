@@ -1,0 +1,98 @@
+{
+  "planHash": "8160399481c2e808870dd2a6dbdc73090dc7d33205c22ad6e1da6dbeb741bd70",
+  "phase": "baseline",
+  "recordedAtUtc": "2026-11-22T06:33:37.8202950Z",
+  "retryCount": 0,
+  "resetBaseline": true,
+  "complete": true,
+  "result": {
+    "setupSucceeded": true,
+    "setupDurationMs": 0,
+    "setupFailureOutput": null,
+    "assertions": [
+      {
+        "name": "watcher-syntax-check",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "",
+        "durationMs": 118
+      },
+      {
+        "name": "tests-pass",
+        "kind": "process",
+        "verificationMethod": "test-results",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E test\r\n\u003E node --test scripts/check-repository-secrets.test.js \u0026\u0026 npm run test:security --workspace=apps/api \u0026\u0026 npm run test:intelligence --workspace=apps/api \u0026\u0026 npm run test --workspace=apps/web\r\n\r\n\u2714 a bcrypt hash in a tracked file fails the scan (3.6158ms)\r\n\u2714 a bcrypt hash is caught even in a test file (0.3326ms)\r\n\u2714 a built-in demo password outside its local-only home fails the scan (0.2987ms)\r\n\u2714 the demo passwords are allowed in their local-only home and in tests (0.284ms)\r\n\u2714 ordinary text passes (0.2123ms)\r\n\u2139 tests 5\r\n\u2139 suites 0\r\n\u2139 pass 5\r\n\u2139 fail 0\r\n\u2139 cancelled 0\r\n\u2139 skipped 0\r\n\u2139 todo 0\r\n\u2139 duration_ms 148.8653\r\n\r\n\u003E @oiano/api@0.1.0 test:security\r\n\u003E node -r ./scripts/test-env.js -r ts-node/register --test src/lib/*.test.ts\r\n\r\n\u25B6 judgeBookingTransition\r\n  \u2714 a closed booking has nowhere to go (2.0716ms)\r\n  \u2714 every move a studio can make today is still allowed (0.5385ms)\r\n  \u2714 nothing moves backwards (0.4172ms)\r\n  \u2714 asking for the status a booking already has is unchanged, not illegal (2.1025ms)\r\n\u2714 judgeBookingTransition (12.4731ms)\r\n\u25B6 transitionBookingStatus\r\n  \u2714 applies a legal move exactly once (3.3123ms)\r\n  \u2714 refuses to reopen a completed booking and writes nothing (7.8608ms)\r\n  \u2714 a request that loses a race to the same status gets UNCHANGED and writes nothing (0.7085ms)\r\n  \u2714 a request that loses a race is judged again against what is there now (0.6634ms)\r\n  \u2714 gives up with CONFLICT instead of retrying for ever (0.6297ms)\r\n  \u2714 a caller\u0027s narrower rule skips the move without writing or erroring (0.3743ms)\r\n  \u2714 a booking outside the caller\u0027s studio is not found (1.1134ms)\r\n\u2714 transitionBookingStatus (27.5238ms)\r\n\u25B6 requireTransition\r\n  \u2714 passes through what a route may act on (0.5993ms)\r\n  \u2714 turns a refused move into the right status code (22.7062ms)\r\n\u2714 requireTransition (30.3307ms)\r\n\u2714 zero-data inputs never emit a signal (3.9673ms)\r\n\u2714 failed payments always fires at any count, including one (0.4535ms)\r\n\u2714 wallet drift signal sums absolute drift across wallets (0.5497ms)\r\n\u2714 unbalanced ledger fires even with zero missing entries (0.9858ms)\r\n\u2714 pending bookings signal escalates its action hint past 48 hours (4.5459ms)\r\n\u2714 idle studios signal lists every affected studio by name (1.4622ms)\r\n\u2714 activation gap computes a rounded percentage (0.8653ms)\r\n\u2714 revenue-not-activated signal requires real GMV and zero configured fees (54.0659ms)\r\n\u2714 sortSignals orders CRITICAL before ATTENTION before OPPORTUNITY before WATCH (2.0953ms)\r\n\u25B6 checkoutEligibility\r\n  \u2714 a cancelled or no-show booking cannot be paid for (1.7357ms)\r\n  \u2714 a paid booking is refused, with the status code it has always had (3.0984ms)\r\n  \u2714 a refunded payment cannot be restarted (0.5618ms)\r\n  \u2714 a live, unpaid booking can be paid for, including after its session (0.6704ms)\r\n\u2714 checkoutEligibility (9.3141ms)\r\n\u25B6 planCheckout\r\n  \u2714 opens a session when there is none (5.0255ms)\r\n  \u2714 hands back an open session instead of opening a second payable one (0.4757ms)\r\n  \u2714 replaces an open session whose amount no longer matches (0.5335ms)\r\n  \u2714 never starts a second checkout while a completed one settles (0.5367ms)\r\n  \u2714 starts again once a session has expired (0.4751ms)\r\n\u2714 planCheckout (9.5236ms)\r\n\u2714 only an invited contribution can transition through a recipient decision (4.3233ms)\r\n\u2714 an invitation belongs only to the identity that claimed it, never to an account at its email (0.5436ms)\r\n\u2714 an invitation link is new every time, kept only as its SHA-256, and expires (1.8578ms)\r\n\u25B6 sessionAction\r\n  \u2714 has nothing to say without a session (2.8671ms)\r\n  \u2714 reports a session that has already started (62.5829ms)\r\n  \u2714 stops reporting a session once it is over (0.676ms)\r\n  \u2714 a session underway outranks its own confirmed status (0.7742ms)\r\n  \u2714 says the studio has not confirmed, and asks nothing of the artist (0.9446ms)\r\n  \u2714 a pending session is reported however far off it is (50.6798ms)\r\n  \u2714 a confirmed session earns attention only inside its window (0.4752ms)\r\n  \u2714 names where the session is (1.12ms)\r\n  \u2714 survives a session with no studio or room named (1.0904ms)\r\n\u2714 sessionAction (179.8666ms)\r\n\u25B6 totalWai\n\u2026[truncated]",
+        "durationMs": 75213,
+        "testResults": {
+          "testFramework": "vitest",
+          "runnerDetectedFrom": "output_banner",
+          "testsTotal": 275,
+          "testsPassed": 275,
+          "testsFailed": 0,
+          "testsSkipped": 0,
+          "parseFailed": false
+        }
+      },
+      {
+        "name": "web-dev-server-home",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "HTTP 200\n\u003C!doctype html\u003E\r\n\u003Chtml lang=\u0022en\u0022\u003E\r\n  \u003Chead\u003E\n    \u003Cscript type=\u0022module\u0022\u003Eimport { injectIntoGlobalHook } from \u0022/@react-refresh\u0022;\ninjectIntoGlobalHook(window);\nwindow.$RefreshReg$ = () =\u003E {};\nwindow.$RefreshSig$ = () =\u003E (type) =\u003E type;\u003C/script\u003E\n\n    \u003Cscript type=\u0022module\u0022 src=\u0022/@vite/client\u0022\u003E\u003C/script\u003E\n\r\n    \u003Cmeta charset=\u0022UTF-8\u0022 /\u003E\r\n    \u003Cmeta name=\u0022viewport\u0022 content=\u0022width=device-width, initial-scale=1.0\u0022 /\u003E\r\n    \u003Ctitle\u003EOIANO \u2014 Creative Work Network\u003C/title\u003E\r\n    \u003Cmeta name=\u0022description\u0022 content=\u0022Connect through creative work. Bring projects, contributions, sessions and your professional record together in OIANO.\u0022 /\u003E\r\n    \u003Clink rel=\u0022preconnect\u0022 href=\u0022https://fonts.googleapis.com\u0022 /\u003E\r\n    \u003Clink rel=\u0022preconnect\u0022 href=\u0022https://fonts.gstatic.com\u0022 crossorigin /\u003E\r\n    \u003Clink href=\u0022https://fonts.googleapis.com/css2?family=Playfair\u002BDisplay:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600\u0026family=DM\u002BSans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600\u0026family=JetBrains\u002BMono:wght@300;400;500\u0026display=swap\u0022 rel=\u0022stylesheet\u0022 /\u003E\r\n  \u003C/head\u003E\r\n  \u003Cbody\u003E\r\n    \u003Cdiv id=\u0022root\u0022\u003E\u003C/div\u003E\r\n    \u003Cscript type=\u0022module\u0022 src=\u0022/src/main.tsx\u0022\u003E\u003C/script\u003E\r\n  \u003C/body\u003E\r\n\u003C/html\u003E\r\n\n--- server output ---\n\r\n\u003E @oiano/web@0.1.0 dev\r\n\u003E vite\r\n\r\n\r\n  \u001B[32m\u001B[1mVITE\u001B[22m v8.2.2\u001B[39m  \u001B[2mready in \u001B[0m\u001B[1m2519\u001B[22m\u001B[2m\u001B[0m ms\u001B[22m\r\n\r\n  \u001B[32m\u279C\u001B[39m  \u001B[1mLocal\u001B[22m:   \u001B[36mhttp://localhost:\u001B[1m5173\u001B[22m/\u001B[39m\r\n  \u001B[32m\u279C\u001B[39m  \u001B[1mNetwork\u001B[22m: \u001B[36mhttp://172.20.10.2:\u001B[1m5173\u001B[22m/\u001B[39m  \u001B[2mWiFi\u001B[22m\r\n\u001B[2m08:33:37\u001B[22m \u001B[36m\u001B[1m[vite]\u001B[22m\u001B[39m \u001B[90m\u001B[2m(client)\u001B[22m\u001B[39m [optimizer] scanning dependencies...\r\n",
+        "durationMs": 8261
+      }
+    ],
+    "executions": [
+      {
+        "source": "watcher-syntax-check",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\node.EXE",
+        "args": [
+          "--check",
+          "watcher.js"
+        ],
+        "cwd": "C:\\projects\\oiano\\apps\\watcher",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "tests-pass",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "test"
+        ],
+        "cwd": "C:\\projects\\oiano",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "web-dev-server-home",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "run",
+          "dev",
+          "--workspace=apps/web"
+        ],
+        "cwd": "C:\\projects\\oiano",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      }
+    ]
+  }
+}

@@ -81,9 +81,9 @@ export default function FacilitiesPage() {
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div>
             <p className="mb-3 text-[9px] font-mono uppercase tracking-[.28em] text-dome">Studio · Facilities</p>
-            <h1 className="font-display text-3xl md:text-4xl">Can the studio work right now?</h1>
+            <h1 className="font-display text-3xl md:text-4xl!">Can the studio work right now?</h1>
           </div>
-          <button onClick={() => setReportOpen(true)} className="console-control flex items-center gap-2 rounded-xl border bg-white/[.03] px-4 py-2.5 text-xs text-zinc-200">
+          <button onClick={() => setReportOpen(true)} className="console-control flex items-center gap-2 rounded-xl border bg-white/3 px-4 py-2.5 text-xs text-zinc-200">
             <Plus size={14} /> Report issue
           </button>
         </div>
@@ -95,7 +95,7 @@ export default function FacilitiesPage() {
             exist and are individually ready, not just take a generic
             claim's word for it. */}
         {isStudioReady && (
-          <div className="metric-enter mt-8 flex items-center gap-3 rounded-xl border border-emerald-500/15 bg-emerald-500/[.03] px-5 py-3">
+          <div className="metric-enter mt-8 flex items-center gap-3 rounded-xl border border-emerald-500/15 bg-emerald-500/3 px-5 py-3">
             <ReadinessDot readiness="READY" />
             <p className="text-xs text-emerald-300">Studio ready — no maintenance requiring attention.</p>
           </div>
@@ -108,7 +108,7 @@ export default function FacilitiesPage() {
             {rooms.map((room) => {
               const beingRepaired = room.open_issues.some((issue) => issue.status === 'REPAIRING');
               return (
-                <article key={room.id} className="metric-enter rounded-2xl border border-white/[.065] bg-studio-surface p-5">
+                <article key={room.id} className="metric-enter rounded-2xl border border-white/6.5 bg-studio-surface p-5">
                   <div className="flex items-center justify-between">
                     <span className="flex items-center gap-2 text-sm font-semibold"><Building2 size={14} className="text-dome" />{room.name}</span>
                     <ReadinessDot readiness={room.readiness} live={beingRepaired} />
@@ -157,7 +157,7 @@ export default function FacilitiesPage() {
             <h2 className="mb-3 text-sm font-semibold text-zinc-400">Equipment</h2>
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {equipment.map((item) => (
-                <div key={item.id} className="metric-enter rounded-xl border border-white/[.05] bg-studio-surface p-4">
+                <div key={item.id} className="metric-enter rounded-xl border border-white/5 bg-studio-surface p-4">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-medium">{item.name}</span>
                     <ReadinessDot readiness={item.readiness} live={item.open_issues.some((issue) => issue.status === 'REPAIRING')} />
@@ -190,7 +190,7 @@ function IssueRow({ issue, flareSignal, onAdvance }: { issue: Issue; flareSignal
   const repairing = issue.status === 'REPAIRING';
   return (
     <div
-      className={`metric-enter flex flex-wrap items-center gap-4 rounded-xl border p-4 transition-colors ${flareSignal ? 'border-white/[.14]' : 'border-white/[.05] bg-studio-surface'}`}
+      className={`metric-enter flex flex-wrap items-center gap-4 rounded-xl border p-4 transition-colors ${flareSignal ? 'border-white/[.14]' : 'border-white/5 bg-studio-surface'}`}
       style={flareSignal ? { borderColor: `${flareSignal}66`, backgroundColor: `${flareSignal}14` } : undefined}
     >
       <i
@@ -227,24 +227,24 @@ function ReportIssueModal({ rooms, equipment, onClose, onReported }: { rooms: Ro
   });
 
   return (
-    <div role="dialog" aria-modal="true" onMouseDown={onClose} className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 px-4 pb-4 backdrop-blur-sm md:items-center">
-      <div onMouseDown={(e) => e.stopPropagation()} className="w-full max-w-md rounded-2xl border border-white/[.1] bg-studio-surface p-6 shadow-2xl">
+    <div role="dialog" aria-modal="true" onMouseDown={onClose} className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 px-4 pb-4 backdrop-blur-xs md:items-center">
+      <div onMouseDown={(e) => e.stopPropagation()} className="w-full max-w-md rounded-2xl border border-white/10 bg-studio-surface p-6 shadow-2xl">
         <div className="flex items-center justify-between"><h2 className="font-display text-xl">Report an issue</h2><button onClick={onClose}><X size={16} className="text-zinc-600" /></button></div>
 
         <p className="mt-5 text-[9px] font-mono uppercase tracking-wider text-zinc-600">What?</p>
-        <select value={targetId} onChange={(e) => setTargetId(e.target.value)} className="mt-2 w-full rounded-lg border border-white/[.07] bg-[#08090b] p-2.5 text-xs text-zinc-200 outline-none">
+        <select value={targetId} onChange={(e) => setTargetId(e.target.value)} className="mt-2 w-full rounded-lg border border-white/[.07] bg-[#08090b] p-2.5 text-xs text-zinc-200 outline-hidden">
           <option value="">Select a room or equipment…</option>
           <optgroup label="Rooms">{rooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</optgroup>
           {equipment.length > 0 && <optgroup label="Equipment">{equipment.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}</optgroup>}
         </select>
 
         <p className="mt-4 text-[9px] font-mono uppercase tracking-wider text-zinc-600">What happened?</p>
-        <textarea value={symptom} onChange={(e) => setSymptom(e.target.value)} rows={2} maxLength={280} placeholder="Short description of the symptom…" className="mt-2 w-full resize-none rounded-lg border border-white/[.07] bg-[#08090b] p-2.5 text-xs text-zinc-200 outline-none placeholder:text-zinc-700" />
+        <textarea value={symptom} onChange={(e) => setSymptom(e.target.value)} rows={2} maxLength={280} placeholder="Short description of the symptom…" className="mt-2 w-full resize-none rounded-lg border border-white/[.07] bg-[#08090b] p-2.5 text-xs text-zinc-200 outline-hidden placeholder:text-zinc-700" />
 
         <p className="mt-4 text-[9px] font-mono uppercase tracking-wider text-zinc-600">How bad?</p>
         <div className="mt-2 grid grid-cols-3 gap-2">
           {(['CRITICAL', 'DEGRADED', 'MINOR'] as const).map((value) => (
-            <button key={value} onClick={() => setSeverity(value)} className={`console-control rounded-lg border py-2.5 text-[10px] ${severity === value ? 'is-selected bg-white/[.06] text-white' : 'text-zinc-500'}`}>{SEVERITY_LABEL[value]}</button>
+            <button key={value} onClick={() => setSeverity(value)} className={`console-control rounded-lg border py-2.5 text-[10px] ${severity === value ? 'is-selected bg-white/6 text-white' : 'text-zinc-500'}`}>{SEVERITY_LABEL[value]}</button>
           ))}
         </div>
 

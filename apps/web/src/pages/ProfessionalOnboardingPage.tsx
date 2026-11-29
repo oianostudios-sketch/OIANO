@@ -84,21 +84,21 @@ export default function ProfessionalOnboardingPage() {
     <div className="mx-auto max-w-4xl">
       <header className="max-w-2xl">
         <p className="font-mono text-[9px] uppercase tracking-[.28em] text-dome">Creative professional identity</p>
-        <h1 className="mt-4 font-display text-4xl md:text-5xl">Make your contribution unmistakable.</h1>
+        <h1 className="mt-4 font-display text-4xl md:text-5xl!">Make your contribution unmistakable.</h1>
         <p className="mt-4 text-sm leading-6 text-zinc-500">Your disciplines describe what you do. Project roles document what you did. Studio permissions determine what you can operate.</p>
       </header>
 
       <section className="mt-10 grid gap-8 rounded-3xl border border-white/[.07] bg-studio-surface p-6 md:p-8">
         <div className="grid gap-4 md:grid-cols-2">
-          <label className="text-[10px] uppercase tracking-wider text-zinc-500">Professional name *<input autoFocus value={name} onChange={(e)=>setName(e.target.value)} className="mt-2 w-full rounded-xl border border-white/[.08] bg-black/30 p-3 text-sm normal-case text-white outline-none focus:border-dome" /></label>
-          <label className="text-[10px] uppercase tracking-wider text-zinc-500">Public alias<input value={alias ?? ''} onChange={(e)=>setAlias(e.target.value)} className="mt-2 w-full rounded-xl border border-white/[.08] bg-black/30 p-3 text-sm normal-case text-white outline-none focus:border-dome" /></label>
+          <label className="text-[10px] uppercase tracking-wider text-zinc-500">Professional name *<input autoFocus value={name} onChange={(e)=>setName(e.target.value)} className="mt-2 w-full rounded-xl border border-white/8 bg-black/30 p-3 text-sm normal-case text-white outline-hidden focus:border-dome" /></label>
+          <label className="text-[10px] uppercase tracking-wider text-zinc-500">Public alias<input value={alias ?? ''} onChange={(e)=>setAlias(e.target.value)} className="mt-2 w-full rounded-xl border border-white/8 bg-black/30 p-3 text-sm normal-case text-white outline-hidden focus:border-dome" /></label>
         </div>
 
         <fieldset>
           <legend className="text-xs font-semibold">Your creative practice</legend>
           <p id="practice-help" className="mt-1 text-[11px] text-zinc-400">Use a suggestion or your own words, up to six labels. The primary label appears first; it does not grant permissions or define your project role.</p>
           <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {CREATIVE_DISCIPLINES.map((item) => { const selected=disciplines.includes(item.id); return <div key={item.id} className={`rounded-2xl border p-4 ${selected?'border-dome/40 bg-dome/[.06]':'border-white/[.06]'}`}>
+            {CREATIVE_DISCIPLINES.map((item) => { const selected=disciplines.includes(item.id); return <div key={item.id} className={`rounded-2xl border p-4 ${selected?'border-dome/40 bg-dome/6':'border-white/6'}`}>
               <button type="button" onClick={()=>toggleDiscipline(item.id)} aria-pressed={selected} className="flex w-full items-start gap-3 text-left"><span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md border ${selected?'border-dome bg-dome text-black':'border-zinc-700'}`}>{selected&&<Check size={12}/>}</span><span><b className="block text-xs">{item.label}</b><span className="mt-1 block text-[10px] leading-4 text-zinc-600">{item.description}</span></span></button>
               {selected&&<button type="button" onClick={()=>setPrimary(item.id)} className={`mt-3 text-[9px] uppercase tracking-wider ${primary===item.id?'text-dome':'text-zinc-700 hover:text-zinc-400'}`}>{primary===item.id?'★ Primary discipline':'☆ Make primary'}</button>}
             </div>; })}
@@ -106,7 +106,7 @@ export default function ProfessionalOnboardingPage() {
           <div className="mt-4 flex flex-wrap gap-3">
             {disciplines.filter(id => !CREATIVE_DISCIPLINES.some(item => item.id === id)).map(id => (
               <div key={id} data-custom-practice className="min-w-0 max-w-full rounded-xl border border-dome/40 p-3">
-                <p className="break-words text-sm">{id}</p>
+                <p className="wrap-break-word text-sm">{id}</p>
                 <div className="mt-2 flex flex-wrap gap-3">
                   <button type="button" aria-label={`Make ${id} primary`} aria-pressed={primary === id} onClick={() => setPrimary(id)} className="min-h-11 text-xs text-dome">{primary === id ? 'Primary practice' : 'Make primary'}</button>
                   <button type="button" aria-label={`Remove ${id}`} disabled={disciplines.length === 1} onClick={() => toggleDiscipline(id)} className="min-h-11 text-xs text-zinc-300 disabled:opacity-40">Remove</button>
@@ -124,8 +124,8 @@ export default function ProfessionalOnboardingPage() {
 
         <fieldset><legend className="text-xs font-semibold">Services you offer</legend><div className="mt-3 flex flex-wrap gap-2">{COMMON_SERVICES.map((service)=>{const active=services.includes(service);return <button type="button" key={service} aria-pressed={active} onClick={()=>setServices((current)=>active?current.filter((item)=>item!==service):[...current,service])} className={`rounded-full border px-3 py-2 text-[10px] ${active?'border-sky-400/50 bg-sky-400/10 text-sky-200':'border-white/[.07] text-zinc-600'}`}>{service}</button>})}</div></fieldset>
 
-        <div className="grid gap-4 md:grid-cols-2"><label className="text-[10px] uppercase tracking-wider text-zinc-500"><span className="flex items-center gap-2"><MapPin size={12}/>Location</span><input value={location} onChange={(e)=>setLocation(e.target.value)} placeholder="City, country or Remote" className="mt-2 w-full rounded-xl border border-white/[.08] bg-black/30 p-3 text-sm normal-case text-white outline-none focus:border-dome" /></label><label className="text-[10px] uppercase tracking-wider text-zinc-500">Short professional introduction<textarea value={bio} onChange={(e)=>setBio(e.target.value)} rows={3} className="mt-2 w-full resize-y rounded-xl border border-white/[.08] bg-black/30 p-3 text-sm normal-case text-white outline-none focus:border-dome" /></label></div>
-        <div className="rounded-2xl border border-sky-400/10 bg-sky-400/[.025] p-4 text-[11px] leading-5 text-zinc-500"><Sparkles size={14} className="mb-2 text-sky-300"/>Studio ownership is not a discipline. For now, running a studio or working on a studio’s staff needs a separate studio account; this profile cannot hold studio access.</div>
+        <div className="grid gap-4 md:grid-cols-2"><label className="text-[10px] uppercase tracking-wider text-zinc-500"><span className="flex items-center gap-2"><MapPin size={12}/>Location</span><input value={location} onChange={(e)=>setLocation(e.target.value)} placeholder="City, country or Remote" className="mt-2 w-full rounded-xl border border-white/8 bg-black/30 p-3 text-sm normal-case text-white outline-hidden focus:border-dome" /></label><label className="text-[10px] uppercase tracking-wider text-zinc-500">Short professional introduction<textarea value={bio} onChange={(e)=>setBio(e.target.value)} rows={3} className="mt-2 w-full resize-y rounded-xl border border-white/8 bg-black/30 p-3 text-sm normal-case text-white outline-hidden focus:border-dome" /></label></div>
+        <div className="rounded-2xl border border-sky-400/10 bg-sky-400/2.5 p-4 text-[11px] leading-5 text-zinc-500"><Sparkles size={14} className="mb-2 text-sky-300"/>Studio ownership is not a discipline. For now, running a studio or working on a studio’s staff needs a separate studio account; this profile cannot hold studio access.</div>
         {error&&<p role="alert" className="text-sm text-red-300">{error}</p>}
         <button type="button" disabled={saving||!name.trim()||!disciplines.length} onClick={complete} className="inline-flex items-center justify-center gap-2 rounded-xl bg-dome px-5 py-4 text-sm font-semibold text-black disabled:opacity-40">{saving?'Building your workspace…':'Enter your professional home'}<ArrowRight size={16}/></button>
       </section>

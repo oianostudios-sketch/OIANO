@@ -14,7 +14,7 @@ test('session evidence survives concurrency and upload metadata is parsed at the
   const uploadDirectory = mkdtempSync(path.join(tmpdir(), 'oiano-audit-upload-test-'));
   process.chdir(uploadDirectory);
   const [{ app }, { prisma }, { appendSessionLogNote, upsertSessionLog }] = await Promise.all([
-    import('../app'), import('../lib/prisma'), import('../lib/sessionLog'),
+    Promise.resolve(require('../app') as typeof import('../app')), Promise.resolve(require('../lib/prisma') as typeof import('../lib/prisma')), Promise.resolve(require('../lib/sessionLog') as typeof import('../lib/sessionLog')),
   ]);
   const server = app.listen(0, '127.0.0.1');
   await new Promise<void>(resolve => server.once('listening', resolve));

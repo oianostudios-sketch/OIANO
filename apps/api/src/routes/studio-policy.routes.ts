@@ -16,7 +16,7 @@ const PolicyInput = z.object({
   subject: z.string().trim().min(1).max(100).transform(value => value.toUpperCase()),
   name: z.string().trim().min(2).max(140), description: z.string().trim().max(1000).optional(),
   conditions: z.object({ all: z.array(Clause).max(20).optional(), any: z.array(Clause).max(20).optional() }).default({}),
-  default_outcome: z.object({ requirements: z.array(Clause).max(20).optional(), consequence: z.record(z.unknown()).optional() }),
+  default_outcome: z.object({ requirements: z.array(Clause).max(20).optional(), consequence: z.record(z.string(), z.unknown()).optional() }),
   enforcement: z.enum(['ADVISORY','CONTROLLED','HARD']).default('CONTROLLED'),
   override_capability: z.string().trim().min(1).max(80).optional(), priority: z.number().int().min(0).max(10000).default(100),
   effective_from: z.string().datetime().optional(), effective_until: z.string().datetime().optional(),
@@ -69,7 +69,7 @@ studioPolicyRouter.post('/evaluate', async (req, res, next) => {
   try {
     const userId = (req as any).userId as string;
     const { studio } = await contextFor(userId);
-    const input = z.object({ context: z.record(z.unknown()), proposed: z.record(z.unknown()) }).parse(req.body);
+    const input = z.object({ context: z.record(z.string(), z.unknown()), proposed: z.record(z.string(), z.unknown()) }).parse(req.body);
     const now = new Date();
     const policies = await prisma.studioPolicy.findMany({ where: { studio_id: studio.id, status: 'ACTIVE', effective_from: { lte: now }, OR: [{ effective_until: null }, { effective_until: { gt: now } }] }, orderBy: { priority: 'asc' } });
     res.json({ decisions: evaluateStudioPolicies(policies as unknown as PolicyContract[], input.context, input.proposed) });
@@ -87,7 +87,7 @@ studioPolicyRouter.post('/exceptions', async (req, res, next) => {
   try {
     const userId = (req as any).userId as string;
     const { studio } = await contextFor(userId);
-    const data = z.object({ policy_id: z.string().uuid(), target_type: z.string().min(1).max(80), target_id: z.string().min(1).max(160), normal_values: z.record(z.unknown()), requested_values: z.record(z.unknown()), consequence: z.record(z.unknown()).default({}), reason: z.string().trim().min(5).max(1000), expires_at: z.string().datetime().optional() }).parse(req.body);
+    const data = z.object({ policy_id: z.string().uuid(), target_type: z.string().min(1).max(80), target_id: z.string().min(1).max(160), normal_values: z.record(z.string(), z.unknown()), requested_values: z.record(z.string(), z.unknown()), consequence: z.record(z.string(), z.unknown()).default({}), reason: z.string().trim().min(5).max(1000), expires_at: z.string().datetime().optional() }).parse(req.body);
     const policy = await prisma.studioPolicy.findFirst({ where: { id: data.policy_id, studio_id: studio.id, status: 'ACTIVE' } });
     if (!policy) throw new AppError('Active studio policy not found', 404);
     if (policy.enforcement === 'HARD') throw new AppError('Hard boundaries cannot be overridden', 409);

@@ -102,7 +102,7 @@ filesRouter.post('/:id/files', authenticate, async (req: Request, res: Response,
 
     try {
       const userId   = (req as any).userId   as string;
-      const artistId = req.params.id;
+      const artistId = String(req.params.id);
 
       const userRole = (req as any).userRole as string;
       await assertArtistFileAccess(artistId, userId, userRole, 'manage');
@@ -162,7 +162,7 @@ filesRouter.post('/:id/files/presign', authenticate, async (req: Request, res: R
 
     const userId = (req as any).userId as string;
     const userRole = (req as any).userRole as string;
-    const artistId = req.params.id;
+    const artistId = String(req.params.id);
     await assertArtistFileAccess(artistId, userId, userRole, 'manage');
 
     const body = z.object({
@@ -193,7 +193,7 @@ filesRouter.post('/:id/files/complete', authenticate, async (req: Request, res: 
 
     const userId = (req as any).userId as string;
     const userRole = (req as any).userRole as string;
-    const artistId = req.params.id;
+    const artistId = String(req.params.id);
     await assertArtistFileAccess(artistId, userId, userRole, 'manage');
 
     const body = z.object({
@@ -240,11 +240,11 @@ filesRouter.delete('/:id/files/:fileId', authenticate, async (req: Request, res:
   try {
     const userId   = (req as any).userId   as string;
     const userRole = (req as any).userRole as string;
-    const artistId = req.params.id;
+    const artistId = String(req.params.id);
 
     await assertArtistFileAccess(artistId, userId, userRole, 'manage');
 
-    const file = await prisma.artistFile.findUnique({ where: { id: req.params.fileId } });
+    const file = await prisma.artistFile.findUnique({ where: { id: String(req.params.fileId) } });
     if (!file || file.artist_id !== artistId) throw new AppError('File not found', 404);
 
     if (file.url.startsWith('http') || file.url.startsWith('r2:')) {
@@ -270,11 +270,11 @@ filesRouter.post('/:id/files/:fileId/access-ticket', authenticate, async (req: R
   try {
     const userId   = (req as any).userId   as string;
     const userRole = (req as any).userRole as string;
-    const artistId = req.params.id;
+    const artistId = String(req.params.id);
 
     await assertArtistFileAccess(artistId, userId, userRole, 'read');
 
-    const file = await prisma.artistFile.findUnique({ where: { id: req.params.fileId } });
+    const file = await prisma.artistFile.findUnique({ where: { id: String(req.params.fileId) } });
     if (!file || file.artist_id !== artistId) throw new AppError('File not found', 404);
 
     res.setHeader('Cache-Control', 'no-store');
@@ -288,13 +288,13 @@ filesRouter.post('/:id/files/:fileId/access-ticket', authenticate, async (req: R
 // reachable via a bare, permanent, unauthenticated URL.
 filesRouter.get('/:id/files/:fileId/content', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const fileId = req.params.fileId;
+    const fileId = String(req.params.fileId);
     const ticket = req.query.ticket as string | undefined;
     if (!ticket) throw new AppError('Missing access ticket', 401);
     verifyFileAccessTicket(ticket, fileId);
 
     const file = await prisma.artistFile.findUnique({ where: { id: fileId } });
-    if (!file || file.artist_id !== req.params.id) throw new AppError('File not found', 404);
+    if (!file || file.artist_id !== String(req.params.id)) throw new AppError('File not found', 404);
 
     res.setHeader('Cache-Control', 'private, max-age=0, no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');

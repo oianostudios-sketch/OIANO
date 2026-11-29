@@ -25,7 +25,7 @@ export async function rescheduleBooking(req: Request, res: Response, next: NextF
     if (newStart <= new Date()) throw new AppError('Cannot reschedule to a time in the past', 400);
 
     const booking = await prisma.booking.findFirst({
-      where: { id: req.params.id },
+      where: { id: String(req.params.id) },
       include: {
         artist: { include: { user: { select: { email: true } } } },
         service: true,
@@ -113,7 +113,7 @@ export async function updateSessionNotes(req: Request, res: Response, next: Next
   try {
     const data = SessionNotesSchema.parse(req.body);
     const studio = await resolveStaffStudio((req as any).userId);
-    const booking = await prisma.booking.findFirst({ where: { id: req.params.id, studio_id: studio.id } });
+    const booking = await prisma.booking.findFirst({ where: { id: String(req.params.id), studio_id: studio.id } });
     if (!booking) throw new AppError('Booking not found', 404);
     const log = await upsertSessionLog(booking, data);
     res.json(log);

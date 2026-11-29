@@ -65,7 +65,7 @@ export default function ForgotPasswordPage() {
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="you@example.com"
-                className="w-full bg-studio-bg border border-studio-border text-white text-sm placeholder-zinc-700 rounded-lg px-3 py-2.5 mb-5 focus:outline-none focus:border-dome"
+                className="w-full bg-studio-bg border border-studio-border text-white text-sm placeholder-zinc-700 rounded-lg px-3 py-2.5 mb-5 focus:outline-hidden focus:border-dome"
               />
               <button
                 type="submit"

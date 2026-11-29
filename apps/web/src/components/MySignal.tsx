@@ -13,7 +13,7 @@ export default function MySignal({ accent = '#5A9BCB' }: { accent?: string }) {
   if (isLoading) {
     return (
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Loading your signal">
-        {Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-16 animate-pulse rounded-xl bg-white/[.03]" />)}
+        {Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-16 animate-pulse rounded-xl bg-white/3" />)}
       </div>
     );
   }
@@ -21,13 +21,13 @@ export default function MySignal({ accent = '#5A9BCB' }: { accent?: string }) {
 
   return (
     <div>
-      <p className="mb-2 flex items-center gap-2 text-[9px] font-mono uppercase tracking-[.2em]" style={{ color: accent }}>
+      <p className="mb-2 flex items-center gap-2 text-[9px] font-mono uppercase tracking-widest" style={{ color: accent }}>
         <span className="signal-dot" style={{ '--signal': accent } as React.CSSProperties} />
         My signal
       </p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {data.metrics.map((metric) => (
-          <div key={metric.key} className="metric-enter rounded-xl border border-white/[.06] bg-black/20 p-3" title={metric.detail}>
+          <div key={metric.key} className="metric-enter rounded-xl border border-white/6 bg-black/20 p-3" title={metric.detail}>
             <p className="text-xl font-semibold" style={{ color: accent, fontFamily: "'Playfair Display', serif" }}>
               {metric.unit === 'USD'
                 ? new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(metric.value)

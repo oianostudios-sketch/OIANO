@@ -92,7 +92,7 @@ studioCircleRouter.get('/current-work', requireRole('STUDIO_ADMIN'), attachStudi
 studioCircleRouter.post('/:id/request', requireRole('STUDIO_ADMIN'), attachStudioScope, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const member = await prisma.studioCircleMember.findFirst({
-      where: { id: req.params.id, studio_id: (req as any).studioId },
+      where: { id: String(req.params.id), studio_id: (req as any).studioId },
       include: { artist: { select: { user_id: true } }, studio: { select: { name: true } } },
     });
     if (!member) throw new AppError('Circle member not found', 404);
@@ -155,7 +155,7 @@ studioCircleRouter.patch('/:id/consent', requireRole('ARTIST'), async (req: Requ
     const input = ConsentSchema.parse(req.body);
     const artist = await prisma.artist.findUnique({ where: { user_id: (req as any).userId }, select: { id: true } });
     if (!artist) throw new AppError('Artist profile not found', 404);
-    const member = await prisma.studioCircleMember.findFirst({ where: { id: req.params.id, artist_id: artist.id } });
+    const member = await prisma.studioCircleMember.findFirst({ where: { id: String(req.params.id), artist_id: artist.id } });
     if (!member) throw new AppError('Circle membership not found', 404);
 
     // Accepting is open from any state but ACCEPTED, declining from any state

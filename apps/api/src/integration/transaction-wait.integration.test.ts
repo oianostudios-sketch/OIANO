@@ -38,7 +38,7 @@ test('a transaction with no options of its own waits for a slow connection', asy
   throughProxy.port = String((proxy.address() as AddressInfo).port);
   process.env.DATABASE_URL = throughProxy.toString();
 
-  const { prisma } = await import('../lib/prisma');
+  const { prisma } = await Promise.resolve(require('../lib/prisma') as typeof import('../lib/prisma'));
   t.after(async () => {
     await prisma.$disconnect();
     for (const socket of sockets) socket.destroy();
