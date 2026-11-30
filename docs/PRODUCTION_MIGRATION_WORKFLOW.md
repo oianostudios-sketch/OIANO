@@ -184,6 +184,13 @@ not compare triggers, functions, views, row-level security policies, grants or
 extensions. A match therefore proves that the Prisma-managed schema is identical,
 not that the database is.
 
+The check therefore also verifies, from the catalog, the database-native
+safeguards Prisma cannot see: the booking overlap constraint, the ledger and
+policy CHECK constraints and the audit-log triggers (NATIVE_SAFEGUARDS in
+scripts/production/common.cjs). Any missing or different definition is
+SCHEMA_DRIFT with reason native-safeguards. A migration that adds, changes or
+removes one of them updates that list in the same PR.
+
 | Category | Meaning | Next step |
 | --- | --- | --- |
 | `SCHEMA_MATCH` | Production matches the exact PR head schema. | None. |
@@ -283,6 +290,38 @@ form. Weave is deliberately not a stage while its owner decision is outstanding.
   approval path. For the canonical gate's one-time read-only comparison, the
   standalone **Production schema parity** workflow is sufficient.
 
+## Apply a repair migration by hand
+
+Some migrations are applied by hand with `npx prisma migrate deploy`, as `render.yaml` describes, rather than through **Run a migration stage**. One example is `20261130120000_repair_unexecuted_migration_objects`, which restores objects that production lacks. The stage runner cannot apply it, because its baseline check requires production to already match `main`.
+
+The hand-applied path keeps these gates:
+
+1. **Before:** run **Production schema parity** from `main`, and the private read-only checks: migration history and structure. Record the result privately. Stop if production differs from the known state the migration targets.
+2. **Recovery point:** create a Neon branch from `production` immediately before applying, and note the time. Check the Neon plan's point-in-time restore window, which can be only hours.
+3. **Writes:** pause the operations the migration locks. For the repair above, those are staff settlement and bookings. Each statement waits at most 5 s for a lock.
+4. **Apply:** from a clean checkout of the exact reviewed commit, set `DATABASE_URL` to the production **direct** (non-pooler) owner URL in that shell only. Run `npx prisma migrate deploy`. It must list exactly the expected pending migration. Never run SQL that `prisma migrate diff` generates.
+5. **After:** run **Production schema parity** again (expect `SCHEMA_MATCH`), plus the private structure and history checks, then resume writes.
+
+### If the migration is refused or fails
+
+The migration runs as one transaction, so nothing was changed.
+
+- **Read the reason in the operator's terminal only.** Never paste it into an issue or PR.
+- **Prisma records the migration as failed** (P3009), and blocks every later deploy until it is resolved. Mark it with:
+
+  ```
+  npx prisma migrate resolve --rolled-back <migration name>
+  ```
+
+  Then fix the reported cause and apply again.
+- **Never resolve a refused repair as `--applied`.** That is how the original gap arose.
+
+### If a problem appears after it committed
+
+Prefer a reviewed forward migration. Reverse SQL is never run automatically.
+
+A Neon restore to the recovery point loses every write made after that point. It also has to be followed by a check that `_prisma_migrations` matches the restored structure.
+
 ## Verification and sources
 
 Local commands (no production credentials):
@@ -290,7 +329,7 @@ Local commands (no production credentials):
 ```powershell
 node --test scripts/production/safety.test.cjs
 # Use ONLY a disposable local test DB from npm run db:local:fresh:
-node --test --test-concurrency=1 scripts/production/readonly.database-test.cjs scripts/production/parity.database-test.cjs
+node --test --test-concurrency=1 scripts/production/readonly.database-test.cjs scripts/production/parity.database-test.cjs scripts/production/reconciliation.database-test.cjs
 ```
 
 The database tests require `INTEGRATION_DATABASE_URL` with every tracked migration

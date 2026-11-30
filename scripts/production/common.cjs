@@ -87,7 +87,55 @@ const CATEGORIES = Object.freeze(['SCHEMA_MATCH', 'SCHEMA_DRIFT', 'CONFIGURATION
   'AUTHENTICATION_ERROR', 'PRIVILEGE_ERROR', 'ENGINE_ERROR', 'TIMEOUT', 'STALE_COMMIT', 'GITHUB_ERROR', 'UNKNOWN_ERROR']);
 const REASONS = Object.freeze(['missing-configuration', 'endpoint', 'database-name', 'schema-file', 'invalid-pr',
   'overprivileged', 'insufficient', 'engine-preflight', 'spawn', 'terminated', 'output-limit', 'introspection-query',
-  'tls', 'connect-timeout', 'head-changed', 'expected-head', 'channel-binding', 'unexpected-output', 'url-parameter']);
+  'tls', 'connect-timeout', 'head-changed', 'expected-head', 'channel-binding', 'unexpected-output', 'url-parameter', 'native-safeguards']);
+
+// Database-native safeguards that `prisma migrate diff` cannot see. Production
+// once lacked every one of them while Prisma-level parity looked close to clean
+// (see migration 20261130120000_repair_unexecuted_migration_objects). A migration
+// that adds, changes or deliberately removes one updates this list in the same PR.
+const NATIVE_SAFEGUARDS = Object.freeze({
+  // name: [table, exact pg_get_constraintdef] in schema public.
+  constraints: {
+    bookings_room_time_no_overlap: ['bookings', `EXCLUDE USING gist (room_id WITH =, tsrange(starts_at, ends_at, '[)'::text) WITH &&) WHERE ((status <> ALL (ARRAY['CANCELLED'::"BookingStatus", 'NO_SHOW'::"BookingStatus"])))`],
+    financial_ledger_entries_direction_check: ['financial_ledger_entries', `CHECK ((direction = ANY (ARRAY['DEBIT'::text, 'CREDIT'::text])))`],
+    financial_ledger_entries_amount_check: ['financial_ledger_entries', 'CHECK ((amount_usd > (0)::numeric))'],
+    studio_policies_enforcement_check: ['studio_policies', `CHECK ((enforcement = ANY (ARRAY['ADVISORY'::text, 'CONTROLLED'::text, 'HARD'::text])))`],
+    studio_policies_status_check: ['studio_policies', `CHECK ((status = ANY (ARRAY['DRAFT'::text, 'ACTIVE'::text, 'RETIRED'::text])))`],
+    policy_exceptions_status_check: ['policy_exceptions', `CHECK ((status = ANY (ARRAY['REQUESTED'::text, 'APPROVED'::text, 'REJECTED'::text, 'ESCALATED'::text, 'APPLIED'::text, 'EXPIRED'::text, 'REVOKED'::text])))`],
+  },
+  // Enabled row triggers on public.admin_audit_logs calling a function whose
+  // body (whitespace-normalised) refuses the change.
+  auditTriggers: { admin_audit_logs_no_update: 'UPDATE', admin_audit_logs_no_delete: 'DELETE' },
+  auditFunctionBody: "BEGIN RAISE EXCEPTION 'Administrative audit logs are immutable'; END;",
+});
+
+// Read-only catalog check of schema public, independent of the role's
+// search_path. Throws SCHEMA_DRIFT (reason native-safeguards); the message names
+// missing objects for local use but is never published.
+async function assertNativeSafeguards(client) {
+  const { rows: constraints } = await client.query(`SELECT c.conname, r.relname AS tbl, pg_get_constraintdef(c.oid) AS def
+    FROM pg_constraint c JOIN pg_class r ON r.oid = c.conrelid
+    WHERE c.connamespace = 'public'::regnamespace AND c.conname = ANY($1)`, [Object.keys(NATIVE_SAFEGUARDS.constraints)]);
+  const { rows: triggers } = await client.query(`SELECT t.tgname, pg_get_triggerdef(t.oid) AS def FROM pg_trigger t
+    WHERE t.tgrelid = to_regclass('public.admin_audit_logs') AND t.tgenabled = 'O' AND NOT t.tgisinternal`);
+  const { rows: functions } = await client.query(`SELECT prosrc FROM pg_proc
+    WHERE proname = 'prevent_admin_audit_log_mutation' AND pronamespace = 'public'::regnamespace`);
+  const problems = [];
+  for (const [name, [table, def]] of Object.entries(NATIVE_SAFEGUARDS.constraints)) {
+    const found = constraints.filter(row => row.conname === name);
+    if (found.length !== 1 || found[0].tbl !== table || found[0].def !== def) problems.push(name);
+  }
+  for (const [name, op] of Object.entries(NATIVE_SAFEGUARDS.auditTriggers)) {
+    const want = `CREATE TRIGGER ${name} BEFORE ${op} ON public.admin_audit_logs FOR EACH ROW EXECUTE FUNCTION prevent_admin_audit_log_mutation()`;
+    if (triggers.find(row => row.tgname === name)?.def !== want) problems.push(name);
+  }
+  if (functions.length !== 1 || functions[0].prosrc.replace(/\s+/g, ' ').trim() !== NATIVE_SAFEGUARDS.auditFunctionBody) {
+    problems.push('prevent_admin_audit_log_mutation');
+  }
+  if (problems.length) {
+    throw new ParityError('SCHEMA_DRIFT', `Database-native safeguards missing or different: ${problems.join(', ')}`, { reason: 'native-safeguards' });
+  }
+}
 
 class ParityError extends Error {
   constructor(category, message, detail = {}) {
@@ -263,4 +311,5 @@ function summary(text) {
 
 module.exports = { requireValue, databaseUrl, childEnv, quietRun, schemaParity, rawSchemaDiff, migrations,
   CATEGORIES, ParityError, publicDetail, classifyPrisma, classifyDatabaseError, connectionModes, assertParityUrlParameters, withVerifiedTls,
+  NATIVE_SAFEGUARDS, assertNativeSafeguards,
   assertHistory, assertRecipe, assertApprovalEnvironment, github, output, summary };

@@ -225,7 +225,7 @@ jobs:
 
       # Sequential: both files change the public schema's ACL on one database.
       - name: Read-only role checks and classified parity outcomes
-        run: node --test --test-concurrency=1 scripts/production/readonly.database-test.cjs scripts/production/parity.database-test.cjs
+        run: node --test --test-concurrency=1 scripts/production/readonly.database-test.cjs scripts/production/parity.database-test.cjs scripts/production/reconciliation.database-test.cjs
       # Neon requires TLS and offers SCRAM channel binding. Exercise both on a
       # disposable official image, with RSA and ECDSA certificates issued by a
       # throwaway CA. Verified TLS must refuse the server until that CA is in the
@@ -259,3 +259,56 @@ jobs:
             echo "::endgroup::"
             docker rm -f "pgtls-$kind" >/dev/null
           done
+
+  # Migration 20261130120000 restores objects that a database can lack when
+  # earlier migrations were recorded as applied without running. This runs the
+  # application's whole integration suite on exactly that gap, after
+  # `prisma migrate deploy` repairs it, on production's PostgreSQL major.
+  integration-repaired-gap:
+    name: integration on the repaired gap (PostgreSQL 18)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: oiano
+          POSTGRES_PASSWORD: integration-only
+          POSTGRES_DB: oiano_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U oiano -d oiano_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      INTEGRATION_DATABASE_URL: postgresql://oiano:integration-only@localhost:5432/oiano_test
+      JWT_SECRET: integration-only-jwt-secret-change-me
+      MFA_ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+      FRONTEND_URL: http://localhost:5173
+      STRIPE_ENABLED: 'false'
+      OIANO_AI_ENABLED: 'false'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Generate Prisma client
+        run: npx prisma generate
+
+      - name: Build shared package
+        run: npm run build --workspace=packages/shared
+
+      - name: Migrate up to the repair and reproduce the gap it closes
+        run: node scripts/production/drift-fixture.cjs "$INTEGRATION_DATABASE_URL"
+
+      # The runner applies the pending repair with `prisma migrate deploy`, then
+      # runs every integration file against the repaired database.
+      - name: Repair, then the full integration suite
+        run: npm run test:integration --workspace=apps/api
