@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { Client } = require('pg');
-const { requireValue, databaseUrl, github, schemaParity, summary, ParityError, classifyDatabaseError } = require('./common.cjs');
+const { requireValue, databaseUrl, github, schemaParity, summary, ParityError, classifyDatabaseError, connectionModes } = require('./common.cjs');
 
 async function assertReadOnly(client) {
   await client.query('BEGIN READ ONLY');
@@ -93,6 +93,7 @@ async function checkPr(env = process.env) {
     try { parsed = databaseUrl(database, requireValue(env, 'NEON_PRODUCTION_HOST')); } catch (error) {
       throw new ParityError('CONFIGURATION_ERROR', error.message, { reason: 'endpoint' });
     }
+    Object.assign(context, connectionModes(parsed));
     if (decodeURIComponent(parsed.pathname.slice(1)) !== requireValue(env, 'NEON_DATABASE_NAME')) {
       throw new ParityError('CONFIGURATION_ERROR', 'Unexpected production database.', { reason: 'database-name' });
     }

@@ -226,3 +226,25 @@ jobs:
       # Sequential: both files change the public schema's ACL on one database.
       - name: Read-only role checks and classified parity outcomes
         run: node --test --test-concurrency=1 scripts/production/readonly.database-test.cjs scripts/production/parity.database-test.cjs
+      # Neon requires TLS and offers SCRAM channel binding. Exercise both on a
+      # disposable official image with RSA and ECDSA certificates, since a
+      # driver's binding support can depend on the certificate's signature.
+      - name: Prisma over TLS with channel binding (RSA and ECDSA certificates)
+        run: |
+          set -eu
+          certs=$(mktemp -d)
+          openssl req -x509 -nodes -days 1 -newkey rsa:2048 -sha256 -subj /CN=localhost -keyout "$certs/rsa.key" -out "$certs/rsa.crt" 2>/dev/null
+          openssl req -x509 -nodes -days 1 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -sha256 -subj /CN=localhost -keyout "$certs/ecdsa.key" -out "$certs/ecdsa.crt" 2>/dev/null
+          chmod 644 "$certs"/*
+          for kind in rsa ecdsa; do
+            docker run -d --name "pgtls-$kind" -p 5433:5432 -v "$certs:/certs:ro" \
+              -e POSTGRES_USER=oiano -e POSTGRES_PASSWORD=integration-only -e POSTGRES_DB=oiano_tls_test \
+              --entrypoint bash "postgres:${{ matrix.postgres }}" -c \
+              "install -o postgres -m 600 /certs/$kind.key /tmp/server.key && install -o postgres -m 644 /certs/$kind.crt /tmp/server.crt && exec docker-entrypoint.sh postgres -c ssl=on -c ssl_cert_file=/tmp/server.crt -c ssl_key_file=/tmp/server.key"
+            for _ in $(seq 1 30); do docker exec "pgtls-$kind" pg_isready -h 127.0.0.1 -U oiano -d oiano_tls_test >/dev/null 2>&1 && break; sleep 1; done
+            echo "::group::$kind certificate"
+            TLS_DATABASE_URL=postgresql://oiano:integration-only@localhost:5433/oiano_tls_test \
+              node --test scripts/production/parity.tls.database-test.cjs || { docker logs "pgtls-$kind" | tail -20; exit 1; }
+            echo "::endgroup::"
+            docker rm -f "pgtls-$kind" >/dev/null
+          done

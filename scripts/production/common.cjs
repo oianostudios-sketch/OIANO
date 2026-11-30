@@ -25,6 +25,17 @@ function databaseUrl(value, expectedHost) {
   return url;
 }
 
+// Connection modes that change how each driver authenticates. Only these
+// enumerated values are ever published; anything else becomes "other".
+function connectionModes(url) {
+  const pick = (name, allowed) => {
+    const value = url.searchParams.get(name);
+    return value === null ? 'unset' : allowed.includes(value) ? value : 'other';
+  };
+  return { sslmode: pick('sslmode', ['disable', 'prefer', 'require', 'verify-ca', 'verify-full', 'no-verify']),
+    channelBinding: pick('channel_binding', ['disable', 'prefer', 'require']) };
+}
+
 function childEnv(database) {
   // No GitHub token, Neon API key, service credentials or dotenv override reaches a child.
   const env = { NODE_ENV: 'test', DATABASE_URL: database, STRIPE_ENABLED: 'false', OIANO_AI_ENABLED: 'false', CI: 'true' };
@@ -55,7 +66,7 @@ const CATEGORIES = Object.freeze(['SCHEMA_MATCH', 'SCHEMA_DRIFT', 'CONFIGURATION
   'AUTHENTICATION_ERROR', 'PRIVILEGE_ERROR', 'ENGINE_ERROR', 'TIMEOUT', 'STALE_COMMIT', 'GITHUB_ERROR', 'UNKNOWN_ERROR']);
 const REASONS = Object.freeze(['missing-configuration', 'endpoint', 'database-name', 'schema-file', 'invalid-pr',
   'overprivileged', 'insufficient', 'engine-preflight', 'spawn', 'terminated', 'output-limit', 'introspection-query',
-  'tls', 'connect-timeout', 'head-changed', 'expected-head']);
+  'tls', 'connect-timeout', 'head-changed', 'expected-head', 'channel-binding']);
 
 class ParityError extends Error {
   constructor(category, message, detail = {}) {
@@ -92,7 +103,10 @@ function classifyPrisma(result) {
   const prismaCode = text.match(/\b(P[1-4]\d{3})\b/)?.[1];
   if (PRISMA_CODES[prismaCode]) return { category: PRISMA_CODES[prismaCode], prismaCode };
   const rules = [
-    [/password authentication failed|authentication failed/i, 'AUTHENTICATION_ERROR'],
+    // Prisma's engine enforces channel_binding=require; node-postgres ignores it,
+    // so the read-only safeguards can pass on a URL Prisma then refuses.
+    [/channel binding/i, 'AUTHENTICATION_ERROR', 'channel-binding'],
+    [/authentication (failed|error)/i, 'AUTHENTICATION_ERROR'],
     [/permission denied|insufficient privilege|must be owner/i, 'PRIVILEGE_ERROR'],
     [/statement timeout|lock timeout|canceling statement/i, 'TIMEOUT'],
     [/\b(tls|ssl)\b|certificate/i, 'CONNECTION_ERROR', 'tls'],
@@ -223,5 +237,5 @@ function summary(text) {
 }
 
 module.exports = { requireValue, databaseUrl, childEnv, quietRun, schemaParity, rawSchemaDiff, migrations,
-  CATEGORIES, ParityError, publicDetail, classifyPrisma, classifyDatabaseError,
+  CATEGORIES, ParityError, publicDetail, classifyPrisma, classifyDatabaseError, connectionModes,
   assertHistory, assertRecipe, assertApprovalEnvironment, github, output, summary };

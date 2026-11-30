@@ -270,7 +270,7 @@ test('configured parity continues through read-only safeguards and exact-head co
   assert.equal(f.calls.filter(call => call.route === 'pulls/52').length, 2);
   assert.equal(f.calls.find(call => call.route === 'check-runs/7').args.body.conclusion, 'success');
   assert.deepEqual(f.logs, []);
-  assert.deepEqual(f.result(), { category: 'SCHEMA_MATCH', pr: 52, sha: 'a'.repeat(40), postgresMajor: 18 });
+  assert.deepEqual(f.result(), { category: 'SCHEMA_MATCH', pr: 52, sha: 'a'.repeat(40), sslmode: 'require', channelBinding: 'unset', postgresMajor: 18 });
 });
 
 test('configured parity still fails closed and keeps raw database errors private', async () => {
@@ -285,7 +285,7 @@ test('configured parity still fails closed and keeps raw database errors private
 // --- Parity outcome categories -------------------------------------------------
 // Every outcome maps to exactly one category; only the category and allowlisted
 // codes are published. These tests never touch a network or database.
-const { classifyPrisma, classifyDatabaseError, schemaParity, ParityError, CATEGORIES } = require('./common.cjs');
+const { classifyPrisma, classifyDatabaseError, schemaParity, ParityError, CATEGORIES, connectionModes } = require('./common.cjs');
 const { MESSAGES } = require('./check-pr.cjs');
 
 const PRIVATE = /private-|postgresql:|P@ss|secret-password|"User"|customer/;
@@ -312,6 +312,7 @@ test('Prisma results are classified by exit status, error code and failure shape
     [{ status: null, signal: 'SIGKILL' }, 'ENGINE_ERROR'],
     [{ status: null, signal: 'SIGTERM', error: Object.assign(new Error('x'), { code: 'ETIMEDOUT' }) }, 'TIMEOUT'],
     [{ status: null, error: Object.assign(new Error('x'), { code: 'ENOENT' }) }, 'ENGINE_ERROR'],
+    [{ status: 1, stderr: 'Error: authentication error: server did not use channel binding' }, 'AUTHENTICATION_ERROR'],
     [{ status: 1, stderr: 'something new' }, 'UNKNOWN_ERROR'],
   ];
   for (const [result, category, prismaCode] of cases) {
@@ -335,6 +336,12 @@ test('database driver errors are classified without copying their text', () => {
   }
   assert.equal(classifyDatabaseError(error('28P01')).detail.sqlstate, '28P01');
   assert.equal(classifyDatabaseError(error('ECONNREFUSED')).detail.sqlstate, undefined);
+});
+
+test('channel binding refusals are named, and only enumerated URL modes are published', () => {
+  assert.equal(classifyPrisma({ status: 1, stderr: 'authentication error: server did not use channel binding' }).reason, 'channel-binding');
+  assert.deepEqual(connectionModes(new URL('postgresql://h/d?sslmode=require&channel_binding=require')), { sslmode: 'require', channelBinding: 'require' });
+  assert.deepEqual(connectionModes(new URL('postgresql://h/d?sslmode=secret-password')), { sslmode: 'other', channelBinding: 'unset' });
 });
 
 test('unpublishable detail fields are dropped', () => {
