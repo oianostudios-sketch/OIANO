@@ -179,6 +179,13 @@ test('ambiguous creation failures are not retried', async () => {
   assert.equal(count, 1);
 });
 
+// Built at runtime so no credentialed URL literal exists for the secret scan to flag.
+function withCredentials(username, password) {
+  const url = new URL('postgresql://private-host.example/private-db?sslmode=require');
+  url.username = username; url.password = password;
+  return url.href;
+}
+
 // Run the real checker with isolated dependencies: no GitHub or database network
 // access, even when a regression accidentally reaches the database path.
 function parityFixture(overrides = {}, options = {}) {
@@ -189,12 +196,12 @@ function parityFixture(overrides = {}, options = {}) {
   const env = { PR_NUMBER: '52', GITHUB_REPOSITORY: 'owner/repo',
     PRODUCTION_READONLY_DATABASE_URL: 'postgresql://private-host.example/private-db?sslmode=require',
     NEON_PRODUCTION_HOST: 'private-host.example', NEON_DATABASE_NAME: 'private-db', ...overrides };
-  const calls = [], logs = [], summaries = [], queries = [];
-  let connections = 0, parses = 0, comparisons = 0;
+  const calls = [], logs = [], out = [], summaries = [], queries = [];
+  let connections = 0, parses = 0, comparisons = 0, heads = 0;
   const request = async (route, args) => {
     calls.push({ route, args });
     if (route === 'pulls/52') return { state: 'open', base: { ref: 'main' },
-      head: { sha: 'a'.repeat(40), repo: { full_name: env.GITHUB_REPOSITORY } } };
+      head: { sha: (options.headChanges && heads++ > 0 ? 'b' : 'a').repeat(40), repo: { full_name: env.GITHUB_REPOSITORY } } };
     if (route === 'check-runs') return { id: 7 };
     if (route === 'check-runs/7') {
       if (options.patchFails) throw new Error('private-api-error');
@@ -206,20 +213,24 @@ function parityFixture(overrides = {}, options = {}) {
   const fakeModule = { exports: {} };
   const load = name => {
     if (name === 'pg') return { Client: class {
-      async connect() { connections++; if (options.connectFails) throw new Error('private-database-error'); }
-      async query(sql) { queries.push(sql); return { rows: [{ readonly: true, unsafe: false }] }; }
+      async connect() {
+        connections++;
+        if (options.connectFails) throw Object.assign(new Error(`private-database-error ${withCredentials('u', 'private-pass')}`), options.connectFails === true ? {} : { code: options.connectFails });
+      }
+      async query(sql) { queries.push(sql); return { rows: [{ readonly: true, unsafe: !!options.unsafe, postgres_major: 18 }] }; }
       async end() {}
     } };
     if (name === './common.cjs') return { ...common, github: request,
       databaseUrl: (...args) => { parses++; return common.databaseUrl(...args); },
-      summary: text => summaries.push(text), schemaParity: () => { comparisons++; } };
+      summary: text => summaries.push(text), schemaParity: () => { comparisons++; if (options.parity) throw options.parity; } };
     return require(name);
   };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, 'check-pr.cjs'), 'utf8'), {
     require: load, module: fakeModule, __dirname, Buffer,
-    console: { error: text => logs.push(text) },
+    console: { error: text => logs.push(text), log: text => out.push(text) },
   });
-  return { run: () => fakeModule.exports.checkPr(env), calls, logs, summaries, queries,
+  return { run: () => fakeModule.exports.checkPr(env), calls, logs, out, summaries, queries,
+    result: () => JSON.parse(out.find(line => line.startsWith('parity-result ')).slice(14)),
     counts: () => ({ connections, parses, comparisons }) };
 }
 
@@ -259,6 +270,7 @@ test('configured parity continues through read-only safeguards and exact-head co
   assert.equal(f.calls.filter(call => call.route === 'pulls/52').length, 2);
   assert.equal(f.calls.find(call => call.route === 'check-runs/7').args.body.conclusion, 'success');
   assert.deepEqual(f.logs, []);
+  assert.deepEqual(f.result(), { category: 'SCHEMA_MATCH', pr: 52, sha: 'a'.repeat(40), postgresMajor: 18 });
 });
 
 test('configured parity still fails closed and keeps raw database errors private', async () => {
@@ -268,4 +280,150 @@ test('configured parity still fails closed and keeps raw database errors private
   assert.equal(completed.conclusion, 'failure');
   assert.equal(f.counts().comparisons, 0);
   assert.doesNotMatch(JSON.stringify([f.logs, f.summaries, completed.output]), /private-host|private-db|private-database-error|postgresql:/);
+});
+
+// --- Parity outcome categories -------------------------------------------------
+// Every outcome maps to exactly one category; only the category and allowlisted
+// codes are published. These tests never touch a network or database.
+const { classifyPrisma, classifyDatabaseError, schemaParity, ParityError, CATEGORIES } = require('./common.cjs');
+const { MESSAGES } = require('./check-pr.cjs');
+
+const PRIVATE = /private-|postgresql:|P@ss|secret-password|"User"|customer/;
+
+test('every category has fixed public text', () => {
+  assert.deepEqual(Object.keys(MESSAGES).sort(), [...CATEGORIES].sort());
+});
+
+test('Prisma results are classified by exit status, error code and failure shape', () => {
+  const cases = [
+    [{ status: 0 }, 'SCHEMA_MATCH'],
+    [{ status: 2, stdout: 'ALTER TABLE "User" ADD COLUMN secret text' }, 'SCHEMA_DRIFT'],
+    [{ status: 1, stderr: 'Error: P1000: Authentication failed against database server' }, 'AUTHENTICATION_ERROR', 'P1000'],
+    [{ status: 1, stderr: "Error: P1001: Can't reach database server" }, 'CONNECTION_ERROR', 'P1001'],
+    [{ status: 1, stderr: 'Error: P1003: Database private-db does not exist' }, 'CONFIGURATION_ERROR', 'P1003'],
+    [{ status: 1, stderr: 'Error: P1010: User was denied access on the database' }, 'PRIVILEGE_ERROR', 'P1010'],
+    [{ status: 1, stderr: 'Error: P1011: Error opening a TLS connection' }, 'CONNECTION_ERROR', 'P1011'],
+    [{ status: 1, stderr: 'Error: P1013: The provided database string is invalid' }, 'CONFIGURATION_ERROR', 'P1013'],
+    [{ status: 1, stderr: 'Error: P1017: Server has closed the connection.' }, 'CONNECTION_ERROR', 'P1017'],
+    [{ status: 1, stderr: 'db error: ERROR: permission denied for table private' }, 'PRIVILEGE_ERROR'],
+    [{ status: 1, stderr: 'db error: ERROR: canceling statement due to statement timeout' }, 'TIMEOUT'],
+    [{ status: 1, stderr: 'Error in Schema engine. db error: ERROR: column "x" does not exist' }, 'ENGINE_ERROR'],
+    [{ status: 101, stderr: "thread 'main' panicked at schema-engine" }, 'ENGINE_ERROR'],
+    [{ status: null, signal: 'SIGKILL' }, 'ENGINE_ERROR'],
+    [{ status: null, signal: 'SIGTERM', error: Object.assign(new Error('x'), { code: 'ETIMEDOUT' }) }, 'TIMEOUT'],
+    [{ status: null, error: Object.assign(new Error('x'), { code: 'ENOENT' }) }, 'ENGINE_ERROR'],
+    [{ status: 1, stderr: 'something new' }, 'UNKNOWN_ERROR'],
+  ];
+  for (const [result, category, prismaCode] of cases) {
+    const outcome = classifyPrisma(result);
+    assert.equal(outcome.category, category, JSON.stringify(result));
+    if (prismaCode) assert.equal(outcome.prismaCode, prismaCode);
+    assert.doesNotMatch(JSON.stringify(new ParityError(outcome.category, 'x', outcome).detail), PRIVATE);
+  }
+});
+
+test('database driver errors are classified without copying their text', () => {
+  const error = (code, message = 'private-host.example rejected secret-password') => Object.assign(new Error(message), { code });
+  const cases = [['28P01', 'AUTHENTICATION_ERROR'], ['28000', 'AUTHENTICATION_ERROR'], ['3D000', 'CONFIGURATION_ERROR'],
+    ['42501', 'PRIVILEGE_ERROR'], ['57014', 'TIMEOUT'], ['08006', 'CONNECTION_ERROR'], ['ECONNREFUSED', 'CONNECTION_ERROR'],
+    ['ENOTFOUND', 'CONNECTION_ERROR'], [undefined, 'CONNECTION_ERROR', 'Connection terminated due to connection timeout'],
+    [undefined, 'CONNECTION_ERROR', 'The server does not support SSL connections'], [undefined, 'UNKNOWN_ERROR', 'odd']];
+  for (const [code, category, message] of cases) {
+    const classified = classifyDatabaseError(error(code, message));
+    assert.equal(classified.category, category, `${code} ${message}`);
+    assert.doesNotMatch(classified.message + JSON.stringify(classified.detail), PRIVATE);
+  }
+  assert.equal(classifyDatabaseError(error('28P01')).detail.sqlstate, '28P01');
+  assert.equal(classifyDatabaseError(error('ECONNREFUSED')).detail.sqlstate, undefined);
+});
+
+test('unpublishable detail fields are dropped', () => {
+  const detail = new ParityError('NOT_A_CATEGORY', 'x', { prismaCode: 'P1000 secret', sqlstate: 'secret', reason: 'private-reason', extra: 1 });
+  assert.equal(detail.category, 'UNKNOWN_ERROR');
+  assert.deepEqual(detail.detail, {});
+});
+
+// A stand-in Prisma CLI: behaviour comes from a file because the checker gives
+// its child no ambient environment. It records argv and the URL it received.
+function fakePrisma(mode) {
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const path = require('node:path');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'oiano-fake-prisma-'));
+  const bin = path.join(root, 'node_modules/prisma/build');
+  fs.mkdirSync(bin, { recursive: true });
+  fs.writeFileSync(path.join(root, 'mode'), mode);
+  fs.writeFileSync(path.join(bin, 'index.js'), `
+const fs = require('node:fs'); const path = require('node:path');
+const root = path.resolve(__dirname, '../../..');
+const mode = fs.readFileSync(path.join(root, 'mode'), 'utf8');
+fs.appendFileSync(path.join(root, 'calls.jsonl'), JSON.stringify({ argv: process.argv.slice(2), url: process.env.DATABASE_URL || null }) + '\\n');
+const url = process.env.DATABASE_URL || '';
+if (process.argv[2] === '--version') process.exit(mode === 'no-engine' ? 1 : 0);
+if (mode === 'match') process.exit(0);
+if (mode === 'drift') { console.log('ALTER TABLE "User" ADD COLUMN customer text;'); process.exit(2); }
+if (mode === 'auth') { console.error('Error: P1000: Authentication failed for ' + url); process.exit(1); }
+if (mode === 'panic') { console.error("thread 'main' panicked at " + url); process.exit(101); }
+if (mode === 'hang') setTimeout(() => {}, 60000);
+`);
+  const calls = () => fs.readFileSync(path.join(root, 'calls.jsonl'), 'utf8').trim().split('\n').map(line => JSON.parse(line));
+  return { root, calls, cleanup: () => fs.rmSync(root, { recursive: true, force: true }) };
+}
+
+const secretUrl = withCredentials('reader', 'secret-password');
+
+for (const [mode, category, reason] of [['match', 'SCHEMA_MATCH'], ['drift', 'SCHEMA_DRIFT'], ['auth', 'AUTHENTICATION_ERROR'],
+  ['panic', 'ENGINE_ERROR'], ['no-engine', 'ENGINE_ERROR', 'engine-preflight'], ['hang', 'TIMEOUT']]) {
+  test(`schema parity reports ${category} for a ${mode} Prisma run without exposing the URL`, () => {
+    const fake = fakePrisma(mode);
+    try {
+      const run = () => schemaParity(fake.root, 'schema.prisma', secretUrl, { timeout: 1500 });
+      if (category === 'SCHEMA_MATCH') assert.equal(run().category, 'SCHEMA_MATCH');
+      else assert.throws(run, error => error instanceof ParityError && error.category === category
+        && (!reason || error.detail.reason === reason) && !PRIVATE.test(error.message + JSON.stringify(error.detail)));
+      const calls = fake.calls();
+      assert.deepEqual(calls[0], { argv: ['--version'], url: null }, 'the engine preflight gets no database URL');
+      for (const call of calls) assert.ok(!call.argv.join(' ').includes('secret-password'), 'URL never reaches argv');
+      if (mode !== 'no-engine') {
+        assert.equal(calls[1].url, secretUrl, 'URL reaches Prisma only through its environment');
+        assert.deepEqual(calls[1].argv.filter(arg => arg.startsWith('--')), ['--from-schema-datasource', '--to-schema-datamodel', '--exit-code']);
+      }
+    } finally { fake.cleanup(); }
+  });
+}
+
+for (const [name, options, overrides, category, extra = {}] of [
+  ['an invalid credential', { connectFails: '28P01' }, {}, 'AUTHENTICATION_ERROR', { sqlstate: '28P01', connections: 1 }],
+  ['an unavailable database', { connectFails: 'ECONNREFUSED' }, {}, 'CONNECTION_ERROR', { connections: 1 }],
+  ['insufficient privileges', { connectFails: '42501' }, {}, 'PRIVILEGE_ERROR', { reason: 'insufficient', connections: 1 }],
+  ['an overprivileged role', { unsafe: true }, {}, 'PRIVILEGE_ERROR', { reason: 'overprivileged', connections: 1 }],
+  ['an incorrect production endpoint', {}, { PRODUCTION_READONLY_DATABASE_URL: 'postgresql://other-host.example/private-db?sslmode=require' }, 'CONFIGURATION_ERROR', { reason: 'endpoint', connections: 0 }],
+  ['a pooled endpoint', {}, { PRODUCTION_READONLY_DATABASE_URL: 'postgresql://private-host-pooler.example/private-db?sslmode=require', NEON_PRODUCTION_HOST: 'private-host-pooler.example' }, 'CONFIGURATION_ERROR', { reason: 'endpoint', connections: 0 }],
+  ['a database other than the configured one', {}, { PRODUCTION_READONLY_DATABASE_URL: 'postgresql://private-host.example/other-db?sslmode=require' }, 'CONFIGURATION_ERROR', { reason: 'database-name', connections: 0 }],
+  ['real schema drift', { parity: new ParityError('SCHEMA_DRIFT', 'Schema parity failed (schema differs)') }, {}, 'SCHEMA_DRIFT', { connections: 1 }],
+  ['a Prisma execution failure', { parity: new ParityError('ENGINE_ERROR', 'x', { reason: 'terminated' }) }, {}, 'ENGINE_ERROR', { reason: 'terminated', connections: 1 }],
+  ['a comparison timeout', { parity: new ParityError('TIMEOUT', 'x') }, {}, 'TIMEOUT', { connections: 1 }],
+  ['a PR head that moves during the check', { headChanges: true }, {}, 'STALE_COMMIT', { reason: 'head-changed', connections: 1 }],
+]) {
+  test(`parity fails closed with ${category} for ${name} and publishes nothing private`, async () => {
+    const f = parityFixture(overrides, options);
+    await assert.rejects(f.run);
+    const result = f.result();
+    assert.equal(result.category, category);
+    for (const key of ['sqlstate', 'reason']) if (extra[key]) assert.equal(result[key], extra[key]);
+    assert.equal(f.counts().connections, extra.connections);
+    const completed = f.calls.find(call => call.route === 'check-runs/7').args.body;
+    assert.equal(completed.conclusion, 'failure');
+    assert.match(completed.output.title, new RegExp(category));
+    assert.ok(f.logs.includes(`::error title=Production schema parity::${category}`));
+    assert.doesNotMatch(JSON.stringify([f.logs, f.out, f.summaries, f.calls]), /private-host|private-db|other-host|private-pass|private-database-error|postgresql:/);
+  });
+}
+
+test('a stale expected head is refused before any check run or connection', async () => {
+  const f = parityFixture({ EXPECTED_SHA: 'c'.repeat(40) });
+  await assert.rejects(f.run);
+  assert.equal(f.result().category, 'STALE_COMMIT');
+  assert.equal(f.calls.some(call => call.route === 'check-runs'), false);
+  assert.equal(f.counts().connections, 0);
 });

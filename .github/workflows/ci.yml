@@ -150,9 +150,6 @@ jobs:
       - name: Database-backed platform integration tests
         run: npm run test:integration --workspace=apps/api
 
-      - name: Production check refuses write-capable roles
-        run: node --test scripts/production/readonly.database-test.cjs
-
       # The suite above imports the app in-process; it never proves the artifact
       # Render actually launches exists or starts. render.yaml's startCommand is
       # `node dist/index.js`, so build it and boot it against the real Postgres
@@ -179,3 +176,53 @@ jobs:
           done
           curl -sf http://127.0.0.1:4010/health | tee /dev/stderr | grep -q '"database":"connected"'
           kill "$API_PID"
+
+  # The production schema check runs trusted Prisma tooling against a Neon
+  # PostgreSQL 18 database, but nothing else in CI used 18, so a Prisma/PostgreSQL
+  # incompatibility could first appear as a failed production check. This job
+  # runs the real checker, as the runbook's read-only role, against every tracked
+  # migration on 16 (the integration service) and 18 (production's major).
+  # Installed with --ignore-scripts exactly like the production job, so engine
+  # download at runtime is exercised the same way. Disposable data only.
+  production-checker:
+    name: production checker (PostgreSQL ${{ matrix.postgres }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres: ['16', '18']
+    services:
+      postgres:
+        image: postgres:${{ matrix.postgres }}
+        env:
+          POSTGRES_USER: oiano
+          POSTGRES_PASSWORD: integration-only
+          POSTGRES_DB: oiano_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U oiano -d oiano_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      INTEGRATION_DATABASE_URL: postgresql://oiano:integration-only@localhost:5432/oiano_test
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Apply tracked migrations
+        env:
+          DATABASE_URL: ${{ env.INTEGRATION_DATABASE_URL }}
+        run: node node_modules/prisma/build/index.js migrate deploy
+
+      # Sequential: both files change the public schema's ACL on one database.
+      - name: Read-only role checks and classified parity outcomes
+        run: node --test --test-concurrency=1 scripts/production/readonly.database-test.cjs scripts/production/parity.database-test.cjs

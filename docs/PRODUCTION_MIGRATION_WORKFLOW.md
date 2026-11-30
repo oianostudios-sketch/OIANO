@@ -153,6 +153,39 @@ CI. The privileged workflow checks out **only the base commit**, installs its
 locked dependencies with lifecycle scripts disabled, downloads the PR schema as
 data, and never executes candidate code or generators.
 
+### Reading a parity result
+
+Every run prints one line, `parity-result {...}`, and repeats it in the job
+summary and the check run. It holds a `category`, the PR number and exact
+head SHA, the production PostgreSQL major version once connected, and at most an
+allowlisted Prisma code (`P1000`…), SQLSTATE or fixed `reason`. Raw Prisma and
+PostgreSQL output is never published, because it can name production objects.
+The Prisma engine is started before any database work, and the database URL
+reaches Prisma only through the child's environment, never its argv.
+
+| Category | Meaning | Next step |
+| --- | --- | --- |
+| `SCHEMA_MATCH` | Production matches the exact PR head schema. | None. |
+| `SCHEMA_DRIFT` | Prisma compared both and found a difference. | Review privately (below). Never "fix" by editing the check. |
+| `CONFIGURATION_ERROR` | Missing input, wrong endpoint or database name, invalid PR or schema file. | Fix the secret or variables. No comparison happened. |
+| `CONNECTION_ERROR` | Network, TLS, availability or a closed connection. | Check Neon status and the endpoint. |
+| `AUTHENTICATION_ERROR` | The read-only credential was rejected. | Rotate the role's password and update the secret. |
+| `PRIVILEGE_ERROR` | `reason: insufficient` lacks a runbook grant; `overprivileged` holds more than read-only access. | Restore exactly the runbook grants. Never broaden them to pass. |
+| `ENGINE_ERROR` | The trusted Prisma tooling could not start or could not introspect. | A tooling fault, not drift. Reproduce in the `production checker` CI job. |
+| `TIMEOUT` | The comparison exceeded its limit. | Retry once; then investigate the endpoint. |
+| `STALE_COMMIT` | The PR head changed. | The new head gets its own run. |
+| `GITHUB_ERROR` / `UNKNOWN_ERROR` | GitHub API failure or an unclassified failure. | Inspect privately. |
+
+Only `SCHEMA_DRIFT` is evidence that production differs. To see a difference
+privately, run `prisma migrate diff` yourself with the read-only role from a
+trusted checkout. Never paste its output into an issue, PR or log in this public
+repository. Any reconciliation is a production change and follows **Run a
+migration stage**.
+
+The `production checker` CI job runs this checker, as the runbook role, against
+every tracked migration on PostgreSQL 16 and on production's major version (18).
+When Neon production moves to a new PostgreSQL major, add it to that matrix first.
+
 ## Run a migration stage
 
 1. Review the PR and the outstanding owner decisions. This infrastructure does
@@ -236,12 +269,14 @@ Local commands (no production credentials):
 ```powershell
 node --test scripts/production/safety.test.cjs
 # Use ONLY a disposable local test DB from npm run db:local:fresh:
-node --test scripts/production/readonly.database-test.cjs
+node --test --test-concurrency=1 scripts/production/readonly.database-test.cjs scripts/production/parity.database-test.cjs
 ```
 
-The database test requires `INTEGRATION_DATABASE_URL` and rejects non-local hosts
-or non-test database names. Both tests run in regular CI; the database test runs
-after the application integration suite on its disposable PostgreSQL service.
+The database tests require `INTEGRATION_DATABASE_URL` with every tracked migration
+applied (`prisma migrate deploy`), and reject non-local hosts or non-test database
+names. Run them one at a time: both change the public schema's ACL. Regular CI runs
+them in the `production checker` job on PostgreSQL 16 and 18. A developer cluster
+with `trust` authentication skips only the invalid-password assertion and says so.
 
 Implementation references:
 [GitHub environment protection](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments),
