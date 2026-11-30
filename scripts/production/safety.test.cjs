@@ -223,7 +223,8 @@ function parityFixture(overrides = {}, options = {}) {
     } };
     if (name === './common.cjs') return { ...common, github: request,
       databaseUrl: (...args) => { parses++; return common.databaseUrl(...args); },
-      summary: text => summaries.push(text), schemaParity: (...args) => { comparisons++; parityArgs.push(args); if (options.parity) throw options.parity; } };
+      summary: text => summaries.push(text), schemaParity: (...args) => { comparisons++; parityArgs.push(args); if (options.parity) throw options.parity; },
+      assertNativeSafeguards: async () => { if (options.nativeDrift) throw new common.ParityError('SCHEMA_DRIFT', 'Database-native safeguards missing: private-object', { reason: 'native-safeguards' }); } };
     return require(name);
   };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, 'check-pr.cjs'), 'utf8'), {
@@ -474,3 +475,13 @@ for (const extra of ['host=attacker.example', 'sslaccept=accept_invalid_certs', 
     assert.doesNotMatch(JSON.stringify([f.logs, f.out, f.summaries, f.calls]), /attacker|shadow|accept_invalid|private-host|postgresql:/);
   });
 }
+
+test('missing database-native safeguards fail parity as SCHEMA_DRIFT even when Prisma matches', async () => {
+  const f = parityFixture({}, { nativeDrift: true });
+  await assert.rejects(f.run);
+  const result = f.result();
+  assert.equal(result.category, 'SCHEMA_DRIFT');
+  assert.equal(result.reason, 'native-safeguards');
+  assert.equal(f.counts().comparisons, 1, 'Prisma parity still runs first');
+  assert.doesNotMatch(JSON.stringify([f.logs, f.out, f.summaries, f.calls]), /private-object|private-host/);
+});

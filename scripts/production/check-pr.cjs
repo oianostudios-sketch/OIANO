@@ -5,7 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { Client } = require('pg');
 const { requireValue, databaseUrl, github, schemaParity, summary, ParityError, classifyDatabaseError, connectionModes,
-  assertParityUrlParameters } = require('./common.cjs');
+  assertParityUrlParameters, assertNativeSafeguards } = require('./common.cjs');
 
 async function assertReadOnly(client) {
   await client.query('BEGIN READ ONLY');
@@ -102,9 +102,15 @@ async function checkPr(env = process.env) {
       throw new ParityError('CONFIGURATION_ERROR', 'Unexpected production database.', { reason: 'database-name' });
     }
     const client = new Client({ connectionString: database, connectionTimeoutMillis: 15000, statement_timeout: 30000 });
+    // Prisma's diff cannot see EXCLUDE/CHECK constraints or triggers; their
+    // absence is drift too. Reported only once Prisma itself finds a match.
+    let nativeDrift;
     try {
       await client.connect();
       Object.assign(context, await assertReadOnly(client));
+      await assertNativeSafeguards(client).catch(error => {
+        if (error instanceof ParityError && error.category === 'SCHEMA_DRIFT') nativeDrift = error; else throw error;
+      });
     } catch (error) { throw classifyDatabaseError(error); } finally { await client.end().catch(() => {}); }
 
     // Only this DATA file is fetched from the immutable PR head. No PR checkout,
@@ -117,6 +123,7 @@ async function checkPr(env = process.env) {
     const schema = path.join(folder, 'schema.prisma');
     fs.writeFileSync(schema, Buffer.from(file.content, 'base64'));
     schemaParity(path.resolve(__dirname, '../..'), schema, database, { verifyTls: true });
+    if (nativeDrift) throw nativeDrift;
     // Never mark a replacement head green based on an older schema.
     if ((await gh(`pulls/${number}`)).head.sha !== sha) throw new ParityError('STALE_COMMIT', 'PR changed during the check; wait for the new run.', { reason: 'head-changed' });
     result = { category: 'SCHEMA_MATCH', ...context };
