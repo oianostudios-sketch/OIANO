@@ -198,6 +198,7 @@ function parityFixture(overrides = {}, options = {}) {
     NEON_PRODUCTION_HOST: 'private-host.example', NEON_DATABASE_NAME: 'private-db', ...overrides };
   const calls = [], logs = [], out = [], summaries = [], queries = [];
   let connections = 0, parses = 0, comparisons = 0, heads = 0;
+  const parityArgs = [];
   const request = async (route, args) => {
     calls.push({ route, args });
     if (route === 'pulls/52') return { state: 'open', base: { ref: 'main' },
@@ -222,14 +223,14 @@ function parityFixture(overrides = {}, options = {}) {
     } };
     if (name === './common.cjs') return { ...common, github: request,
       databaseUrl: (...args) => { parses++; return common.databaseUrl(...args); },
-      summary: text => summaries.push(text), schemaParity: () => { comparisons++; if (options.parity) throw options.parity; } };
+      summary: text => summaries.push(text), schemaParity: (...args) => { comparisons++; parityArgs.push(args); if (options.parity) throw options.parity; } };
     return require(name);
   };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, 'check-pr.cjs'), 'utf8'), {
     require: load, module: fakeModule, __dirname, Buffer,
     console: { error: text => logs.push(text), log: text => out.push(text) },
   });
-  return { run: () => fakeModule.exports.checkPr(env), calls, logs, out, summaries, queries,
+  return { run: () => fakeModule.exports.checkPr(env), calls, logs, out, summaries, queries, parityArgs,
     result: () => JSON.parse(out.find(line => line.startsWith('parity-result ')).slice(14)),
     counts: () => ({ connections, parses, comparisons }) };
 }
@@ -296,7 +297,9 @@ test('every category has fixed public text', () => {
 
 test('Prisma results are classified by exit status, error code and failure shape', () => {
   const cases = [
-    [{ status: 0 }, 'SCHEMA_MATCH'],
+    [{ status: 0, stdout: 'No difference detected.\n\n' }, 'SCHEMA_MATCH'],
+    [{ status: 0, stdout: '' }, 'UNKNOWN_ERROR'],
+    [{ status: 0, stdout: '\n[+] Added tables\n  - Probe\n' }, 'UNKNOWN_ERROR'],
     [{ status: 2, stdout: 'ALTER TABLE "User" ADD COLUMN secret text' }, 'SCHEMA_DRIFT'],
     [{ status: 1, stderr: 'Error: P1000: Authentication failed against database server' }, 'AUTHENTICATION_ERROR', 'P1000'],
     [{ status: 1, stderr: "Error: P1001: Can't reach database server" }, 'CONNECTION_ERROR', 'P1001'],
@@ -367,7 +370,8 @@ const mode = fs.readFileSync(path.join(root, 'mode'), 'utf8');
 fs.appendFileSync(path.join(root, 'calls.jsonl'), JSON.stringify({ argv: process.argv.slice(2), url: process.env.DATABASE_URL || null }) + '\\n');
 const url = process.env.DATABASE_URL || '';
 if (process.argv[2] === '--version') process.exit(mode === 'no-engine' ? 1 : 0);
-if (mode === 'match') process.exit(0);
+if (mode === 'match') { console.log('No difference detected.'); process.exit(0); }
+if (mode === 'silent-pass') process.exit(0);
 if (mode === 'drift') { console.log('ALTER TABLE "User" ADD COLUMN customer text;'); process.exit(2); }
 if (mode === 'auth') { console.error('Error: P1000: Authentication failed for ' + url); process.exit(1); }
 if (mode === 'panic') { console.error("thread 'main' panicked at " + url); process.exit(101); }
@@ -379,7 +383,7 @@ if (mode === 'hang') setTimeout(() => {}, 60000);
 
 const secretUrl = withCredentials('reader', 'secret-password');
 
-for (const [mode, category, reason] of [['match', 'SCHEMA_MATCH'], ['drift', 'SCHEMA_DRIFT'], ['auth', 'AUTHENTICATION_ERROR'],
+for (const [mode, category, reason] of [['match', 'SCHEMA_MATCH'], ['silent-pass', 'UNKNOWN_ERROR', 'unexpected-output'], ['drift', 'SCHEMA_DRIFT'], ['auth', 'AUTHENTICATION_ERROR'],
   ['panic', 'ENGINE_ERROR'], ['no-engine', 'ENGINE_ERROR', 'engine-preflight'], ['hang', 'TIMEOUT']]) {
   test(`schema parity reports ${category} for a ${mode} Prisma run without exposing the URL`, () => {
     const fake = fakePrisma(mode);
@@ -434,3 +438,39 @@ test('a stale expected head is refused before any check run or connection', asyn
   assert.equal(f.calls.some(call => call.route === 'check-runs'), false);
   assert.equal(f.counts().connections, 0);
 });
+
+// --- Ways the checker could otherwise approve an unsafe connection -----------
+const { assertParityUrlParameters, withVerifiedTls } = require('./common.cjs');
+
+test('the comparison always runs with verified TLS, without changing the stored URL', async () => {
+  const f = parityFixture();
+  await f.run();
+  assert.equal(f.parityArgs.length, 1);
+  assert.equal(f.parityArgs[0][3].verifyTls, true);
+  assert.equal(f.parityArgs[0][2], 'postgresql://private-host.example/private-db?sslmode=require');
+  const strict = new URL(withVerifiedTls('postgresql://h.example/d?sslmode=require&channel_binding=require'));
+  assert.equal(strict.searchParams.get('sslaccept'), 'strict');
+  assert.equal(strict.searchParams.get('channel_binding'), 'require');
+  assert.equal(new URL(withVerifiedTls('postgresql://h.example/d?sslmode=require&sslaccept=accept_invalid_certs')).searchParams.getAll('sslaccept').join(), 'strict');
+});
+
+test('query parameters that move or weaken the connection are refused', () => {
+  const ok = 'postgresql://h.example/d?sslmode=require';
+  assert.doesNotThrow(() => assertParityUrlParameters(new URL(ok)));
+  assert.doesNotThrow(() => assertParityUrlParameters(new URL(`${ok}&channel_binding=require&connect_timeout=10&application_name=parity`)));
+  for (const extra of ['host=attacker.example', 'hostaddr=203.0.113.9', 'sslaccept=accept_invalid_certs', 'sslcert=/tmp/ca.pem',
+    'sslidentity=/tmp/id.p12', 'schema=shadow', 'options=-csearch_path%3Dshadow', 'sslmode=disable', 'socket=/tmp']) {
+    assert.throws(() => assertParityUrlParameters(new URL(`${ok}&${extra}`)), /may only carry|exactly one/, extra);
+  }
+});
+
+for (const extra of ['host=attacker.example', 'sslaccept=accept_invalid_certs', 'schema=shadow']) {
+  test(`parity refuses a URL carrying ${extra.split('=')[0]} before connecting`, async () => {
+    const f = parityFixture({ PRODUCTION_READONLY_DATABASE_URL: `postgresql://private-host.example/private-db?sslmode=require&${extra}` });
+    await assert.rejects(f.run);
+    assert.deepEqual({ ...f.result(), sha: undefined, pr: undefined, sslmode: undefined, channelBinding: undefined },
+      { category: 'CONFIGURATION_ERROR', reason: 'url-parameter', sha: undefined, pr: undefined, sslmode: undefined, channelBinding: undefined });
+    assert.deepEqual(f.counts(), { connections: 0, parses: 1, comparisons: 0 });
+    assert.doesNotMatch(JSON.stringify([f.logs, f.out, f.summaries, f.calls]), /attacker|shadow|accept_invalid|private-host|postgresql:/);
+  });
+}

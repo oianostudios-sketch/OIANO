@@ -163,6 +163,27 @@ PostgreSQL output is never published, because it can name production objects.
 The Prisma engine is started before any database work, and the database URL
 reaches Prisma only through the child's environment, never its argv.
 
+Connection rules for the read-only URL:
+- Its query string may carry only `sslmode=require` (exactly once),
+  `channel_binding`, `connect_timeout` and `application_name`. Anything else,
+  for example `host`, `hostaddr`, `schema`, `options`, `sslaccept` or `sslcert`,
+  could move or weaken the connection behind the hostname check, so it fails as
+  `CONFIGURATION_ERROR` with reason `url-parameter`. Neon's copy-paste URL
+  (`?sslmode=require&channel_binding=require`) is accepted.
+- Prisma's `sslmode=require` encrypts but accepts any certificate. The checker
+  therefore adds `sslaccept=strict` for the comparison only, so Prisma verifies
+  Neon's certificate and hostname against the runner's trust store. A refused
+  certificate is `CONNECTION_ERROR`, never a match.
+- A match requires both Prisma's exit code 0 and its own
+  `No difference detected.` line. Anything else that exits 0 is
+  `UNKNOWN_ERROR` with reason `unexpected-output`.
+
+Scope: `prisma migrate diff` compares what Prisma models: tables, columns,
+types, defaults, indexes, unique, primary and foreign keys, and enums. It does
+not compare triggers, functions, views, row-level security policies, grants or
+extensions. A match therefore proves that the Prisma-managed schema is identical,
+not that the database is.
+
 | Category | Meaning | Next step |
 | --- | --- | --- |
 | `SCHEMA_MATCH` | Production matches the exact PR head schema. | None. |

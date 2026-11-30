@@ -1,9 +1,13 @@
 'use strict';
 
-// Neon requires TLS and its connection strings carry channel_binding=require.
-// node-postgres ignores that parameter, but Prisma's engine enforces it, so the
-// checker's read-only safeguards can pass on a URL Prisma then refuses. Prove,
-// on a disposable TLS + SCRAM server, how the trusted Prisma behaves with it.
+// Production is Neon over TLS, and its connection strings carry
+// channel_binding=require. Run the trusted Prisma against a disposable TLS +
+// SCRAM server to prove how the checker behaves with those settings:
+// - channel binding completes over TLS and its refusal is named;
+// - Prisma's own default accepts ANY certificate, so the checker's comparison
+//   must run with verified TLS, which refuses an untrusted certificate and
+//   accepts a CA-trusted one with the right hostname.
+// TLS_CA_TRUSTED=1 means CI installed this server's issuing CA in the system store.
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -13,6 +17,7 @@ const path = require('node:path');
 const { rawSchemaDiff, classifyPrisma } = require('./common.cjs');
 
 const root = path.resolve(__dirname, '../..');
+const trusted = process.env.TLS_CA_TRUSTED === '1';
 
 function tlsUrl(params) {
   const url = new URL(process.env.TLS_DATABASE_URL || 'invalid:');
@@ -22,21 +27,26 @@ function tlsUrl(params) {
   return url.href;
 }
 
-test('Prisma completes SCRAM channel binding over TLS, and its refusal is classified', { timeout: 300000 }, () => {
+test(`Prisma over TLS with channel binding; certificate ${trusted ? 'trusted' : 'untrusted'}`, { timeout: 300000 }, () => {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'oiano-tls-test-'));
   try {
-    // An empty database matches a schema with no models: exit 0 needs only a
+    // An empty database matches a schema with no models: a match needs only a
     // successful authenticated introspection.
     const empty = path.join(folder, 'empty.prisma');
     fs.writeFileSync(empty, 'datasource db {\n  provider = "postgresql"\n  url      = env("DATABASE_URL")\n}\n');
-    const show = r => `status ${r.status}, signal ${r.signal}, error ${r.error?.code}\nstderr:\n${r.stderr}`;
+    const show = r => `status ${r.status}, signal ${r.signal}, error ${r.error?.code}\nstdout:\n${r.stdout}\nstderr:\n${r.stderr}`;
+    const neon = { sslmode: 'require', channel_binding: 'require' };
 
-    const plain = rawSchemaDiff(root, empty, tlsUrl({ sslmode: 'require' }));
-    assert.equal(plain.status, 0, `TLS without channel binding: ${show(plain)}`);
+    // Prisma's default: encrypted, certificate NOT verified. Shown, not relied on.
+    const unverified = rawSchemaDiff(root, empty, tlsUrl(neon));
+    assert.equal(classifyPrisma(unverified).category, 'SCHEMA_MATCH', `default TLS with channel binding: ${show(unverified)}`);
 
-    const bound = rawSchemaDiff(root, empty, tlsUrl({ sslmode: 'require', channel_binding: 'require' }));
-    console.log(`channel_binding=require over TLS: ${JSON.stringify(classifyPrisma(bound))}`);
-    assert.equal(bound.status, 0, `TLS with channel_binding=require: ${show(bound)}`);
+    // What the production checker runs.
+    const verified = rawSchemaDiff(root, empty, tlsUrl(neon), { verifyTls: true });
+    const outcome = classifyPrisma(verified);
+    console.log(`verified TLS, ${trusted ? 'trusted' : 'untrusted'} certificate: ${JSON.stringify(outcome)}`);
+    if (trusted) assert.equal(outcome.category, 'SCHEMA_MATCH', `verified TLS, trusted CA: ${show(verified)}`);
+    else assert.equal(outcome.category, 'CONNECTION_ERROR', `verified TLS must refuse an untrusted certificate: ${show(verified)}`);
 
     // Without TLS there is nothing to bind to: a named authentication refusal.
     const unbound = rawSchemaDiff(root, empty, tlsUrl({ sslmode: 'disable', channel_binding: 'require' }));

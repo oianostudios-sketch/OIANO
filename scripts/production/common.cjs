@@ -25,6 +25,27 @@ function databaseUrl(value, expectedHost) {
   return url;
 }
 
+// The hostname check above is only meaningful if no query parameter can move or
+// weaken the connection: libpq-style `host`/`hostaddr`, Prisma's `sslaccept`,
+// `sslcert`, `schema`, `options` and the like are all refused for the parity URL.
+const PARITY_URL_PARAMETERS = Object.freeze(['sslmode', 'channel_binding', 'connect_timeout', 'application_name']);
+function assertParityUrlParameters(url) {
+  for (const name of url.searchParams.keys()) {
+    if (!PARITY_URL_PARAMETERS.includes(name)) throw new Error('The read-only URL may only carry sslmode, channel_binding, connect_timeout and application_name.');
+  }
+  if (url.searchParams.getAll('sslmode').length !== 1) throw new Error('The production connection must use exactly one sslmode=require.');
+}
+
+// Prisma's `sslmode=require` encrypts but accepts ANY certificate
+// (sslaccept=accept_invalid_certs is its default). node-postgres verifies. The
+// comparison decides the result, so it must verify the server too, or an
+// interceptor could serve a schema that matches the PR.
+function withVerifiedTls(database) {
+  const url = new URL(database);
+  url.searchParams.set('sslaccept', 'strict');
+  return url.href;
+}
+
 // Connection modes that change how each driver authenticates. Only these
 // enumerated values are ever published; anything else becomes "other".
 function connectionModes(url) {
@@ -66,7 +87,7 @@ const CATEGORIES = Object.freeze(['SCHEMA_MATCH', 'SCHEMA_DRIFT', 'CONFIGURATION
   'AUTHENTICATION_ERROR', 'PRIVILEGE_ERROR', 'ENGINE_ERROR', 'TIMEOUT', 'STALE_COMMIT', 'GITHUB_ERROR', 'UNKNOWN_ERROR']);
 const REASONS = Object.freeze(['missing-configuration', 'endpoint', 'database-name', 'schema-file', 'invalid-pr',
   'overprivileged', 'insufficient', 'engine-preflight', 'spawn', 'terminated', 'output-limit', 'introspection-query',
-  'tls', 'connect-timeout', 'head-changed', 'expected-head', 'channel-binding']);
+  'tls', 'connect-timeout', 'head-changed', 'expected-head', 'channel-binding', 'unexpected-output', 'url-parameter']);
 
 class ParityError extends Error {
   constructor(category, message, detail = {}) {
@@ -97,7 +118,10 @@ function classifyPrisma(result) {
   if (result.error?.code === 'ENOBUFS') return { category: 'ENGINE_ERROR', reason: 'output-limit' };
   if (result.error) return { category: 'ENGINE_ERROR', reason: 'spawn' };
   if (result.status === null) return { category: 'ENGINE_ERROR', reason: 'terminated' };
-  if (result.status === 0) return { category: 'SCHEMA_MATCH' };
+  // A match needs both the exit code AND Prisma's own empty-diff line (identical
+  // in 5.22 and 6.19), so a CLI change to --exit-code can never pass silently.
+  if (result.status === 0) return /^No difference detected\.\s*$/.test(result.stdout || '')
+    ? { category: 'SCHEMA_MATCH' } : { category: 'UNKNOWN_ERROR', reason: 'unexpected-output' };
   if (result.status === 2) return { category: 'SCHEMA_DRIFT' };
   const text = `${result.stdout || ''}\n${result.stderr || ''}`;
   const prismaCode = text.match(/\b(P[1-4]\d{3})\b/)?.[1];
@@ -146,7 +170,8 @@ function runPrisma(controlRoot, args, database, timeout) {
 }
 
 // Raw result for disposable test databases only: never call this with production.
-function rawSchemaDiff(controlRoot, schemaFile, database, { timeout = 300000 } = {}) {
+function rawSchemaDiff(controlRoot, schemaFile, database, { timeout = 300000, verifyTls = false } = {}) {
+  if (verifyTls) database = withVerifiedTls(database);
   // The URL reaches Prisma only through the child's DATABASE_URL, never argv,
   // so it cannot appear in process listings or in an echoed command line.
   const folder = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'oiano-live-'));
@@ -158,7 +183,7 @@ function rawSchemaDiff(controlRoot, schemaFile, database, { timeout = 300000 } =
   } finally { fs.rmSync(folder, { recursive: true, force: true }); }
 }
 
-function schemaParity(controlRoot, schemaFile, database, { timeout = 300000 } = {}) {
+function schemaParity(controlRoot, schemaFile, database, { timeout = 300000, verifyTls = false } = {}) {
   console.log('Schema parity: starting.');
   // Separate a missing or unrunnable engine from a database problem. No URL is given.
   const engine = runPrisma(controlRoot, ['--version'], undefined, 180000);
@@ -166,7 +191,7 @@ function schemaParity(controlRoot, schemaFile, database, { timeout = 300000 } = 
     const { category, reason } = engine.error?.code === 'ETIMEDOUT' ? { category: 'TIMEOUT' } : { category: 'ENGINE_ERROR', reason: 'engine-preflight' };
     throw new ParityError(category, `Schema parity failed (${category}); the Prisma engine could not start.`, { reason });
   }
-  const outcome = classifyPrisma(rawSchemaDiff(controlRoot, schemaFile, database, { timeout }));
+  const outcome = classifyPrisma(rawSchemaDiff(controlRoot, schemaFile, database, { timeout, verifyTls }));
   if (outcome.category !== 'SCHEMA_MATCH') {
     const drift = outcome.category === 'SCHEMA_DRIFT' ? ' (schema differs)' : '';
     throw new ParityError(outcome.category, `Schema parity failed${drift} (${outcome.category}); inspect privately before retrying.`, outcome);
@@ -237,5 +262,5 @@ function summary(text) {
 }
 
 module.exports = { requireValue, databaseUrl, childEnv, quietRun, schemaParity, rawSchemaDiff, migrations,
-  CATEGORIES, ParityError, publicDetail, classifyPrisma, classifyDatabaseError, connectionModes,
+  CATEGORIES, ParityError, publicDetail, classifyPrisma, classifyDatabaseError, connectionModes, assertParityUrlParameters, withVerifiedTls,
   assertHistory, assertRecipe, assertApprovalEnvironment, github, output, summary };

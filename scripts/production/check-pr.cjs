@@ -4,7 +4,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { Client } = require('pg');
-const { requireValue, databaseUrl, github, schemaParity, summary, ParityError, classifyDatabaseError, connectionModes } = require('./common.cjs');
+const { requireValue, databaseUrl, github, schemaParity, summary, ParityError, classifyDatabaseError, connectionModes,
+  assertParityUrlParameters } = require('./common.cjs');
 
 async function assertReadOnly(client) {
   await client.query('BEGIN READ ONLY');
@@ -94,6 +95,9 @@ async function checkPr(env = process.env) {
       throw new ParityError('CONFIGURATION_ERROR', error.message, { reason: 'endpoint' });
     }
     Object.assign(context, connectionModes(parsed));
+    try { assertParityUrlParameters(parsed); } catch (error) {
+      throw new ParityError('CONFIGURATION_ERROR', error.message, { reason: 'url-parameter' });
+    }
     if (decodeURIComponent(parsed.pathname.slice(1)) !== requireValue(env, 'NEON_DATABASE_NAME')) {
       throw new ParityError('CONFIGURATION_ERROR', 'Unexpected production database.', { reason: 'database-name' });
     }
@@ -112,7 +116,7 @@ async function checkPr(env = process.env) {
     folder = fs.mkdtempSync(path.join(os.tmpdir(), 'oiano-parity-'));
     const schema = path.join(folder, 'schema.prisma');
     fs.writeFileSync(schema, Buffer.from(file.content, 'base64'));
-    schemaParity(path.resolve(__dirname, '../..'), schema, database);
+    schemaParity(path.resolve(__dirname, '../..'), schema, database, { verifyTls: true });
     // Never mark a replacement head green based on an older schema.
     if ((await gh(`pulls/${number}`)).head.sha !== sha) throw new ParityError('STALE_COMMIT', 'PR changed during the check; wait for the new run.', { reason: 'head-changed' });
     result = { category: 'SCHEMA_MATCH', ...context };
